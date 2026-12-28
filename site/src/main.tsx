@@ -129,7 +129,7 @@ function Mark({ children }: { children: string }) {
       padding: 2,
       animate: !quiet,
       animationDuration: 550,
-      rtl: children === "من",
+      rtl: document.documentElement.dir === "rtl",
     });
     let live = true;
     document.fonts.ready.then(() => {
@@ -331,15 +331,15 @@ function Hero({ t, fa, watch }: { t: Words; fa: boolean; watch: () => void }) {
           <h1>
             {fa ? (
               <>
-                روی سیستم <Mark>من</Mark>
+                سایتت رو از
                 <br />
-                که کار می‌کنه!
+                دید <Mark>کاربر</Mark> ببین
               </>
             ) : (
               <>
-                Works on
+                See what
                 <br />
-                <Mark>my</Mark> machine.
+                <Mark>users</Mark> see.
               </>
             )}
           </h1>

@@ -234,10 +234,10 @@ h1 {
   letter-spacing: -0.046em;
   margin: 30px 0 26px;
   white-space: nowrap;
+  isolation: isolate;
 }
 .ink {
   position: relative;
-  isolation: isolate;
 }
 .ink > span:not(.inked) {
   background: linear-gradient(
