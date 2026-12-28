@@ -57,7 +57,7 @@ async function check() {
       );
       await page.keyboard.press("Escape");
       await page.click(".play");
-      for (const name of ["motion", "find-bugs"]) {
+      for (const name of ["product-demo", "find-bugs"]) {
         if (name === "find-bugs")
           await page.locator(".viewer-bar button").nth(1).click();
         await page.waitForFunction((name) => {

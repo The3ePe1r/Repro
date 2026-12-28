@@ -38,7 +38,7 @@ import workspace from "../../docs/workspace.jpg";
 import finding from "../../docs/reproduced.png";
 import fresh from "../../docs/fresh-machine.png";
 import demo from "../../docs/find-bugs.mp4";
-import tour from "../../docs/motion.mp4";
+import tour from "../../docs/product-demo.mp4";
 import "@fontsource-variable/inter-tight";
 import "@fontsource-variable/vazirmatn";
 import "@fontsource/ibm-plex-mono/latin-500.css";
@@ -618,6 +618,7 @@ function Viewer({
             autoPlay
             muted
             controls
+            preload="metadata"
             playsInline
           />
         ) : (
