@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="title description">
+<title id="title">Repro — See what users see.</title>
+<desc id="description">Dark graphite banner with Repro's lime-green geometric mark and three overlapping viewport outlines.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#151a20"/><stop offset="1" stop-color="#0b1014"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#bcf77f" stop-opacity=".16"/><stop offset="1" stop-color="#bcf77f" stop-opacity="0"/></radialGradient>
+  <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#75847d" opacity=".23"/></pattern>
+</defs>
+<rect width="1280" height="360" rx="20" fill="url(#bg)"/>
+<rect x="1" y="1" width="1278" height="358" rx="19" fill="none" stroke="#39423d"/>
+<ellipse cx="1050" cy="190" rx="420" ry="250" fill="url(#glow)"/>
+<path d="M715 0H1260Q1280 0 1280 20V340Q1280 360 1260 360H715Z" fill="url(#grid)" opacity=".8"/>
+<g transform="translate(60 50) scale(1.7)" fill="none" stroke="#bcf77f" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V5H19L27 13V27H13L5 19Z"/><path d="M5 5L13 13H27M13 13V27M19 5V19H5"/></g>
+<text x="128" y="94" fill="#edf0f3" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="700" letter-spacing="-2">Repro</text>
+<text x="66" y="144" fill="#bcf77f" font-family="monospace" font-size="14" letter-spacing="3">OPEN-SOURCE / LOCAL BROWSER LAB</text>
+<text x="61" y="221" fill="#f3f5f4" font-family="Arial, Helvetica, sans-serif" font-size="62" font-weight="700" letter-spacing="-3">See what</text>
+<text x="61" y="288" fill="#bcf77f" font-family="Arial, Helvetica, sans-serif" font-size="62" font-weight="700" letter-spacing="-3">users see.</text>
+<text x="65" y="328" fill="#a5afa9" font-family="Arial, Helvetica, sans-serif" font-size="17">Find layout bugs. Reproduce them. Ship with confidence.</text>
+<g fill="#12191b" fill-opacity=".72" stroke="#58714c" stroke-width="1.5">
+<rect x="802" y="57" width="376" height="235" rx="13"/>
+<rect x="887" y="95" width="244" height="213" rx="12" stroke="#7ea56a"/>
+<rect x="1000" y="130" width="126" height="194" rx="14" stroke="#bcf77f" stroke-width="2"/>
+</g>
+<g stroke="#bcf77f" fill="none" opacity=".8"><path d="M818 78H1162M904 115H1114M1015 152H1111" stroke-width="1.2"/><path d="M1040 314H1086" stroke-width="3" stroke-linecap="round"/></g>
+<g font-family="monospace" font-size="12" fill="#a7b5aa"><text x="814" y="48">DESKTOP</text><text x="893" y="88">TABLET</text><text x="1004" y="123" fill="#bcf77f">PHONE</text></g>
+<g fill="#bcf77f"><circle cx="825" cy="68" r="2.7"/><circle cx="833" cy="68" r="2.7" opacity=".5"/><circle cx="909" cy="105" r="2.7"/><circle cx="1017" cy="141" r="2.7"/></g>
+</svg>

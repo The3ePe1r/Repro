@@ -1,84 +1,175 @@
-# Repro
+<div align="center">
 
-A local desktop browser lab for finding frontend bugs that depend on the environment. Compare three rendering engines, sweep viewport widths, capture a baseline, and replay interactions with test data.
+<img src="docs/repro-banner.svg" alt="Repro — See what users see. Open-source local browser lab." width="100%">
 
-![Repro showing a layout bug across Chromium, Firefox and WebKit](docs/workspace.jpg)
+<br>
 
-[Watch the motion demo](https://github.com/The3ePe1r/Repro/raw/refs/heads/main/docs/motion.mp4) · [Take the 16-second tour](https://github.com/The3ePe1r/Repro/raw/refs/heads/main/docs/demo.mp4) · [Build status](https://github.com/The3ePe1r/Repro/actions) · [Releases](https://github.com/The3ePe1r/Repro/releases)
+**One URL. Every breakpoint.**
 
-**Release candidate.** Windows, macOS and Linux have native build jobs. Check the latest successful jobs before depending on a particular platform. The MIT license covers the project source. Browser binaries and dependencies retain their own licenses.
+A desktop browser lab for finding, reproducing, and understanding frontend bugs across real browser engines and viewport sizes.
 
-The [English and Persian landing page](site/) is a separate React app.
+[![MIT license](https://img.shields.io/github/license/The3ePe1r/Repro?style=flat-square&color=bcf77f&label=License)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/The3ePe1r/Repro?include_prereleases&style=flat-square&color=bcf77f&label=Release)](https://github.com/The3ePe1r/Repro/releases)
+[![Build and verify](https://github.com/The3ePe1r/Repro/actions/workflows/release.yml/badge.svg)](https://github.com/The3ePe1r/Repro/actions/workflows/release.yml)
+[![Stars](https://img.shields.io/github/stars/The3ePe1r/Repro?style=flat-square&color=bcf77f)](https://github.com/The3ePe1r/Repro/stargazers)
 
-## Run locally
+[**Download Repro**](https://github.com/The3ePe1r/Repro/releases) · [**Watch the product demo →**](https://repro-delta.vercel.app/assets/product-demo-D7YdWgbW.mp4) · [Website](https://repro-delta.vercel.app/?lang=en) · [فارسی](https://repro-delta.vercel.app/?lang=fa)
 
-Use Node.js 24 and npm. No Repro account is required.
+</div>
 
-    npm ci
-    npm run browsers
-    npm start
+---
 
-On Linux install Playwright's system dependencies first with npx playwright install-deps. The desktop requires a graphical session. For an unpacked build use npm run pack. For native installers use npm run dist on the destination OS. Allow disk space for Electron and the three browser downloads.
+## See the problem, not just the symptoms
 
-## Take a tour
+A layout can look perfect in your browser and break on someone else's device. Repro brings the environments together so you can find the difference, reproduce it, and turn it into a regression test.
 
-1. Select **Explore demo**. The first card should report horizontal overflow at 390px.
-2. Select **Breakpoints**, set 350–425 with a 1px step, then scan. The demo footer is too wide from 360 through 414. Open a row to resize and highlight it.
-3. Turn on **Mirror**. Scroll the phone or click the journal button. Protected and unmatched elements stay local. Select a view before running tools.
-4. Save a baseline in **Compare**. Try **Simulate → rtl**, compare against the baseline, and reset. Visual differences need review.
-5. Press **Inspect**. Open **Reports** for history, portable recipes, issue filing or export. Use Ctrl/Cmd K for commands.
+<a href="https://repro-delta.vercel.app/assets/product-demo-D7YdWgbW.mp4"><img src="docs/workspace.jpg" alt="Actual Repro workspace comparing Chromium, Firefox and WebKit" width="100%"></a>
+
+<sub>Real application workspace. Click the screenshot to watch the 84-second product demo.</sub>
+
+## What you can do
+
+| | Feature | Why it matters |
+| :---: | --- | --- |
+| 🌐 | **Browser lab** | Compare Chromium, Firefox and WebKit side by side; change viewport, locale, theme and environment. |
+| ↔️ | **Mirror mode** | Replay supported interactions across views while keeping protected and unmatched elements local. |
+| 📏 | **Breakpoint Hunter** | Sweep widths to pinpoint where layout overflow appears. |
+| 🔎 | **Bug Finder + Inspector** | Find clipped controls, reproduce a finding in a clean session and inspect computed CSS. |
+| ♿ | **Accessibility** | Surface accessibility findings alongside layout problems. |
+| 🎛️ | **Network & Chaos Mode** | Simulate offline, delays, request failures and content stress. |
+| ⏺️ | **Record & Replay** | Record supported interactions and rerun scenarios. |
+| 🖼️ | **Visual comparison** | Save baselines and compare screenshots, overlays and pixel differences. |
+| 📊 | **Console, network & timeline** | Investigate events and request details in the same workspace. |
+| 📦 | **Reports & Playwright** | Export evidence, portable recipes and executable regression checks. |
+| 🧪 | **Fresh Machine** | Compare a local clean browser with Chrome on a disposable GitHub runner. |
+
+## Get Repro
+
+| Platform | Native package |
+| --- | --- |
+| Windows | `.exe` |
+| macOS | `.dmg` |
+| Linux | `.AppImage`, `.deb` |
+
+**[View available downloads →](https://github.com/The3ePe1r/Repro/releases)**
+
+> [!NOTE]
+> Repro is a release candidate. Native packages are unsigned; check the successful build jobs, verify `SHA256SUMS`, and respect OS security warnings. Tagged builds target x64; a separate Apple Silicon build can be requested through the manual workflow.
+
+### Build from source
+
+Requirements: Node.js 24, npm, a graphical session, and sufficient disk space for Electron and the browser binaries.
+
+```bash
+git clone https://github.com/The3ePe1r/Repro.git
+cd Repro
+npm ci
+npm run browsers
+npm start
+```
+
+On Linux, install Playwright's system dependencies first with `npx playwright install-deps`. Use `npm run pack` for an unpacked build or `npm run dist` for native installers on the destination OS.
+
+## Try it in five steps
+
+1. **Explore demo.** The first card should report horizontal overflow at 390px.
+2. **Find the breakpoint.** Open Breakpoints and scan 350–425px with a 1px step. Select a result to resize and highlight it.
+3. **Mirror the interaction.** Scroll the phone or click the journal button and observe the other views.
+4. **Compare the difference.** Save a baseline in Compare, apply Simulate → RTL, compare and reset.
+5. **Keep the evidence.** Inspect the page, open Reports, export a recipe or generate a Playwright check. Press Ctrl/Cmd K for commands.
+
+## Find a real browser-specific bug
+
+Open **Explore demo → Find bugs**, keep all engines and both locales selected, set the range to **374–413** with step **1**, and run the scan. The included fixture deliberately clips a Persian button in Firefox at 375–412px; the adjacent widths pass. The footer has a separate overflow across browsers.
+
+<img src="docs/reproduced.png" alt="Repro inspecting a clipped Persian button in Firefox, with highlighted element and computed CSS" width="100%">
+
+- **Reproduce bug** opens a fresh session at a sampled width.
+- **Inspect element** highlights a suspect and displays computed CSS.
+- **Generate test** exports a standalone Playwright regression check.
+
+[Watch the bug-finding walkthrough →](https://github.com/The3ePe1r/Repro/raw/refs/heads/main/docs/find-bugs.mp4)
+
+<details>
+<summary><strong>Finder methodology and limitations</strong></summary>
+
+The finder opens the selected view's entry URL in clean sessions with a fixed 844px height, reduced motion and UTC. It blocks service workers and requests other than GET, HEAD and OPTIONS. Authenticated pages, POST-dependent workflows and navigation to another origin may render differently. Locales influence browser preferences; the report records actual DOM language and direction. It does not translate pages or emulate physical devices.
+
+Up to 600 widths per browser and locale are measured. Profile counts refer to matching selectors at the first affected width and exclude missing measurements. A step larger than 1 leaves gaps. Dynamic content, intentional clipping, shadow roots and embedded frames need manual review.
+
+Run an exported test with `node repro-regression.cjs` in a project with Playwright and the selected browser installed. Exit 0 means pass, 1 regression, 2 incomplete run (for example a missing selector). Set `REPRO_URL` at runtime for URLs originally containing a query or fragment. Review paths and selectors before sharing. Demo checks embed the demo fixture.
+
+</details>
 
 ## Fresh Machine
 
-From the home screen, open **Fresh Machine** to compare a clean local browser with Chrome on a disposable GitHub-hosted Linux, Windows or macOS runner. Use **Preview here** without an account. The remote comparison uses your GitHub repository and a matching workflow. Local projects run remotely from their committed source.
+Reproduce the same page in a clean local browser and Chrome on a disposable GitHub-hosted Linux, Windows or macOS runner. **Preview here** works without a GitHub account; remote comparison requires your own repository and matching workflow. Local projects run remotely from committed source.
 
-![Local Linux Chromium and Windows Chrome showing different heading wraps at the same width](docs/fresh-machine.png)
+<img src="docs/fresh-machine.png" alt="A real local Linux Chromium and remote Windows Chrome comparison at the same width" width="100%">
 
-At 390px, “Grow a little slower.” wraps on Linux and fits on a single line in this [Windows run](https://github.com/The3ePe1r/Repro/actions/runs/52350906427). Both report the same 70px footer overflow. The screenshot shows why a visual comparison still matters when the counts match.
+At 390px, “Grow a little slower.” wraps on Linux but fits on one line in [this Windows run](https://github.com/The3ePe1r/Repro/actions/runs/52350906427). Both report the same 70px footer overflow. That's why visual evidence matters even when the counts match.
 
-[Setup, permissions and limitations](docs/fresh-machine.md)
+[Setup, permissions and limitations →](docs/fresh-machine.md)
 
-## Motion and preview controls
+## Designed to stay out of your way
 
-The motion demo shows the app's animations sampled at 30 fps with static browser previews. It illustrates tab changes, panel resizing, focus mode and the bug finder. Live preview speed varies by device.
+Focus a view, reorder cards, resize panels and switch tools without losing the other previews. The interface supports light and dark themes, English and Persian, and reduced motion. Live browser previews are sampled screenshots; their refresh rate depends on your device and capture time.
 
-Use the focus icon to expand a browser. Switching back keeps the other previews in place. Tabs, resizable panels and reordered cards animate from their current positions, even when interrupted. Preview capture speeds up briefly during input, pauses for hidden views and waits for each pending capture before requesting another.
+<details>
+<summary><strong>Preview and motion controls</strong></summary>
 
-**Preferences → Reduce motion** turns off interface animation. Repro also honors the operating system setting. This preference only changes the desktop interface. Use **Environments → Reduced motion** to test the target page separately. The previews are sampled browser screenshots. Their refresh rate depends on rendering and capture time.
+Preview capture speeds up briefly during input, pauses for hidden views and waits for each pending capture before requesting another. Preferences → Reduce motion disables interface animations, and Repro honors OS settings too. Environments → Reduced motion tests the target page independently.
 
-## Find a browser-specific bug
+The older [motion study](https://github.com/The3ePe1r/Repro/raw/refs/heads/main/docs/motion.mp4) illustrates tab changes and focus mode with static preview captures sampled at 30 fps. For live interactions with the real app, watch the product demo linked above.
 
-[Watch the bug walkthrough](https://github.com/The3ePe1r/Repro/raw/refs/heads/main/docs/find-bugs.mp4)
+</details>
 
-Open **Explore demo → Find bugs**. Keep all engines and both locales selected. Set the width range to **374–413** with step **1**, then **Run scan**. The fixture deliberately clips a Persian button in Firefox at 375–412px. The two adjacent widths pass. The footer has a separate overflow across browsers.
+## Automation and development
 
-![Inspecting the clipped Persian button in Firefox with the element outline and computed CSS](docs/reproduced.png)
+```bash
+npm test                        # Unit tests
+npm run integration             # Browser and renderer integration
+npm run build                   # TypeScript + production bundle
+npm run smoke                   # Desktop UI smoke test
+npm run cli -- demo --scan 350:425:1
+npm run cli -- ./repro.json --replay --format json --fail
+```
 
-- **Reproduce bug** loads a fresh page at a sampled width. A new load can differ from resizing a running page.
-- **Inspect element** highlights the suspect and shows computed CSS next to a screenshot.
-- **Generate test** saves a standalone Playwright check. In a project with Playwright and the selected engine installed, run `node repro-regression.cjs`. Exit 0 means the sampled check passed, 1 indicates a regression, and 2 indicates an incomplete run such as a missing selector. If the URL had a query or fragment, set `REPRO_URL` at runtime. Review paths and selectors before sharing. Demo checks embed the demo fixture.
+<details>
+<summary><strong>CLI, extension builds and releases</strong></summary>
 
-The finder opens the selected view's entry URL in clean sessions with a fixed 844px height, reduced motion and UTC. It blocks service workers and requests other than GET, HEAD and OPTIONS. Use only trusted pages you have permission to test. Pages that require a login, POST requests or navigation to another origin may render differently. The locale influences browser preferences. The report includes the actual DOM language and text direction. It cannot translate a page or reproduce physical devices.
+CLI output supports JSON, Markdown and HTML. JSON includes raw scan and replay results. Exit codes: 0 completed, 1 load failure or findings with `--fail`, 2 invalid configuration or runtime failure.
 
-Up to 600 widths per browser and locale are measured. Profile counts refer to matching selectors at the first affected width and exclude missing measurements. A step larger than 1 leaves gaps. Dynamic content, clipping by design, shadow roots and embedded frames need manual review.
+Use `npm run extensions` to build the Chrome and Firefox extension ZIPs. Extract and load via the browser's developer extension screen; Open in Repro needs the installed desktop protocol handler.
 
-## Automation
+The smoke test writes screenshots into `release/`. `npm run demo` requires FFmpeg and renders a silent walkthrough from those screenshots. On a headless Linux machine, run `xvfb-run -a npm run smoke`.
 
-    npm test
-    npm run integration
-    npm run build
-    npm run smoke
-    npm run cli -- demo --scan 350:425:1
-    npm run cli -- ./repro.json --replay --format json --fail
-    npm run extensions
-    npm run demo
+The [release workflow](.github/workflows/release.yml) verifies tests, packages the native applications and runs packaged smoke tests before publishing a release. For Apple Silicon, enable the option in the manual workflow on main.
 
-CLI output supports JSON, Markdown and HTML. JSON includes raw scan and replay results. Exit codes: 0 completed, 1 load failure or findings with --fail, 2 invalid configuration or runtime failure. Use a URL or reviewed recipe for an authorized target only.
+</details>
 
-The smoke test writes real screenshots to release/. The demo command requires FFmpeg and renders a silent walkthrough from those screenshots. On a headless Linux machine use xvfb-run -a npm run smoke. Extract release/Repro-chrome.zip or release/Repro-firefox.zip and load it via the browser's developer extension screen. Open in Repro needs the installed desktop protocol handler.
+## Built with
 
-## Publishing
+Electron · React · TypeScript · Playwright · Vite
 
-The release workflow verifies the test suite, packages the native application, runs the packaged smoke test, and publishes tag builds only after all three jobs pass. The scripts use unsigned builds. Tagged builds target x64. For a separate native Apple Silicon build, enable the Apple Silicon option in the manual workflow on main.
+The [English and Persian website](site/) is a separate React application.
 
-See [architecture and privacy](docs/architecture.md) and [verification guide](docs/verification.md).
+## Privacy and project status
+
+Repro runs locally by default. No Repro account is required. Only test projects you have permission to access. Optional remote integrations require your own credentials and have separate permissions. Review screenshots, paths, selectors and reports before sharing them.
+
+[Architecture & privacy](docs/architecture.md) · [Verification guide](docs/verification.md) · [Report an issue](https://github.com/The3ePe1r/Repro/issues)
+
+## License
+
+Repro's source is available under the [MIT License](LICENSE). Browser binaries and dependencies retain their respective licenses.
+
+---
+
+<div align="center">
+
+**Build for the web people actually use.**
+
+[Repository](https://github.com/The3ePe1r/Repro) · [Releases](https://github.com/The3ePe1r/Repro/releases) · [Website](https://repro-delta.vercel.app/)
+
+</div>
