@@ -30,6 +30,10 @@ On Linux install Playwright's system dependencies first with npx playwright inst
 
 From the home screen, open **Fresh Machine** to compare a clean local browser with Chrome on a disposable GitHub-hosted Linux, Windows or macOS runner. Use **Preview here** without an account. The remote comparison uses your GitHub repository and a matching workflow. Local projects run remotely from their committed source.
 
+![Local Linux Chromium and Windows Chrome showing different heading wraps at the same width](docs/fresh-machine.png)
+
+At 390px, “Grow a little slower.” wraps on Linux and fits on a single line in this [Windows run](https://github.com/The3ePe1r/Repro/actions/runs/52350906427). Both report the same 70px footer overflow. The screenshot shows why a visual comparison still matters when the counts match.
+
 [Setup, permissions and limitations](docs/fresh-machine.md)
 
 ## Motion and preview controls
