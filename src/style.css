@@ -673,3 +673,45 @@ textarea {
 .evidence dt {
   color: var(--dim);
 }
+
+/* Consistent, unobtrusive scrollbars for the Repro application chrome.
+   Keep every existing scroll container and its axes functional. */
+:root {
+  --scroll-thumb: #64716e;
+  --scroll-thumb-hover: #91a28e;
+}
+:root[data-theme="light"] {
+  --scroll-thumb: #7a8980;
+  --scroll-thumb-hover: #526459;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+@supports selector(::-webkit-scrollbar) {
+  /* Chromium/Electron: native thumb geometry with rounded inset edges. */
+  * {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scroll-thumb-hover);
+  }
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--accent);
+  }
+}
