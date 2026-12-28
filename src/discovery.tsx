@@ -66,13 +66,13 @@ export function Discovery({
   locked,
   fa,
   name,
-  onBusy,
+  onOpenChange,
 }: {
   id: number;
   locked: boolean;
   fa: boolean;
   name: string;
-  onBusy: (busy: boolean) => void;
+  onOpenChange: (busy: boolean) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [browsers, setBrowsers] = useState(engines),
@@ -115,14 +115,13 @@ export function Discovery({
   async function run(label: string, fn: () => Promise<void>) {
     note("");
     task(label);
-    onBusy(true);
+
     try {
       await fn();
     } catch (e) {
       note(String(e).slice(0, 220));
     } finally {
       task("");
-      onBusy(false);
     }
   }
   function scan() {
@@ -181,7 +180,10 @@ export function Discovery({
     <>
       <button
         disabled={locked}
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => {
+          dialog.current?.showModal();
+          onOpenChange(true);
+        }}
         className="find-trigger"
       >
         <Bug />
@@ -191,6 +193,7 @@ export function Discovery({
         ref={dialog}
         aria-label={t("Find bugs", "کشف باگ")}
         className="finder"
+        onClose={() => onOpenChange(false)}
         onCancel={(e) => {
           if (busy) e.preventDefault();
         }}
@@ -390,11 +393,29 @@ export function Discovery({
             )}
             {busy === "scan" ? (
               <div role="status">
-                <progress
-                  value={progress?.done || 0}
-                  max={progress?.total || 1}
-                />
-                <p>
+                <div
+                  role="progressbar"
+                  aria-label={t("Scan progress", "پیشرفت اسکن")}
+                  aria-valuemin={0}
+                  aria-valuenow={progress?.done}
+                  aria-valuemax={progress?.total || 1}
+                  className="hunt-meter"
+                >
+                  <div
+                    style={{
+                      transform:
+                        "scaleX(" +
+                        (progress ? progress.done / progress.total : 0) +
+                        ")",
+                    }}
+                  />
+                </div>
+                <p className="hunt-status">
+                  <span
+                    style={{ flex: "none" }}
+                    className="spinner"
+                    aria-hidden="true"
+                  />
                   {progress
                     ? progress.done +
                       " / " +

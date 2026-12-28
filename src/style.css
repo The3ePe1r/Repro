@@ -505,7 +505,7 @@ textarea {
   overflow: hidden;
 }
 .strip div {
-  flex: 1;
+  flex: none;
 }
 .diff {
   display: flex;
@@ -605,10 +605,6 @@ textarea {
 }
 .finder fieldset section + section {
   margin-top: 12px;
-}
-.finder progress {
-  width: 100%;
-  accent-color: var(--accent);
 }
 .hunt-summary {
   padding: 12px 0;

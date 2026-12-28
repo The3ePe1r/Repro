@@ -41,7 +41,9 @@ import {
 import { Settings, Preview } from "./views";
 import { Tools, Recorder, Compare, Rules, Connections } from "./panels";
 import { Discovery } from "./discovery";
+import { useMotion, TabRail, moveWorkspace, Presence } from "./motion";
 import "./style.css";
+import "./motion.css";
 
 const tabs = [
   "Issues",
@@ -90,6 +92,8 @@ function Logo() {
   );
 }
 function App() {
+  const { reduced, setReduced } = useMotion();
+  const [sampleTotal, totalSamples] = useState(0);
   const [initial, init] = useState<Initial>(),
     [cfg, config] = useState<Config>(),
     [views, setViews] = useState<Status[]>([]),
@@ -145,9 +149,11 @@ function App() {
     const key = (e: KeyboardEvent) => {
       if (document.querySelector("dialog[open]")) return;
       if (e.key === "Escape") {
-        modal("");
-        focusOn(false);
-        grow(false);
+        moveWorkspace(() => {
+          modal("");
+          focusOn(false);
+          grow(false);
+        });
       }
       if (e.ctrlKey || e.metaKey) {
         if (e.key === "k") {
@@ -313,6 +319,7 @@ function App() {
     work("Scanning widths");
     report(undefined);
     advance([]);
+    totalSamples(Math.floor((scan.to - scan.from) / scan.step) + 1);
     pause(false);
     try {
       report(await api.call<Scan>("scan", { id, ...scan }));
@@ -530,7 +537,7 @@ function App() {
               locked={locked || !active.ready}
               fa={fa}
               name={active.name}
-              onBusy={setFinding}
+              onOpenChange={setFinding}
             />
             <button className="primary" disabled={locked} onClick={review}>
               <ScanLine />
@@ -546,37 +553,39 @@ function App() {
                 : "repeat(" + Math.min(order.length, 3) + ",minmax(285px,1fr))",
             }}
           >
-            {order.map((n) =>
-              focus && id !== n ? null : (
-                <Preview
-                  key={n}
-                  s={views[n]}
-                  active={id === n}
-                  focus={focus}
-                  select={() => choose(n)}
-                  toggle={() => {
+            {order.map((n) => (
+              <Preview
+                key={epoch + "-" + n}
+                s={views[n]}
+                active={id === n}
+                focus={focus}
+                select={() => choose(n)}
+                toggle={() =>
+                  moveWorkspace(() => {
                     choose(n);
                     focusOn(!focus);
-                  }}
-                  mirror={mirror}
-                  steps={steps}
-                  resize={(w, h) => resize(w, h, n)}
-                  swap={(x) =>
-                    sort(order.map((k) => (k === x ? n : k === n ? x : k)))
-                  }
-                  busy={locked || finding}
-                />
-              ),
-            )}
+                  })
+                }
+                mirror={mirror}
+                steps={steps}
+                resize={(w, h) => resize(w, h, n)}
+                swap={(x) =>
+                  moveWorkspace(() =>
+                    sort(order.map((k) => (k === x ? n : k === n ? x : k))),
+                  )
+                }
+                busy={locked || finding || !!popup || (focus && n !== id)}
+              />
+            ))}
           </div>
           <aside>
-            <nav>
+            <TabRail tab={tab}>
               {tabs.map((x, i) => (
                 <button
                   key={x}
                   aria-pressed={tab === i}
                   disabled={locked}
-                  onClick={() => navigate(i)}
+                  onClick={() => moveWorkspace(() => navigate(i))}
                 >
                   {fa ? faTabs[i] : x}
                   {i === 0 && <small>{issues.length}</small>}
@@ -584,11 +593,14 @@ function App() {
                 </button>
               ))}
               <span />
-              <button title="Resize panel" onClick={() => grow(!tall)}>
+              <button
+                title="Resize panel"
+                onClick={() => moveWorkspace(() => grow(!tall))}
+              >
                 <PanelBottom />
               </button>
-            </nav>
-            <div className="panel">
+            </TabRail>
+            <div key={tab} className="panel">
               {tab === 0 && (
                 <>
                   <section>
@@ -739,6 +751,7 @@ function App() {
                         title={m.width + "px"}
                         key={m.width}
                         style={{
+                          width: 100 / Math.max(sampleTotal, 1) + "%",
                           background: m.failed ? "#ff875a" : "var(--accent)",
                         }}
                       />
@@ -947,151 +960,168 @@ function App() {
           </footer>
         </>
       )}
-      {popup && (
-        <div
-          className="veil"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) modal("");
-          }}
-        >
-          <div role="dialog" aria-modal="true" className="dialog">
-            <button className="close" title="Close" onClick={() => modal("")}>
-              <X />
-            </button>
-            {popup === "Environments" && (
-              <Settings
-                cfg={c}
-                base={base.defaults.views}
-                save={(v) => {
-                  config({ ...c, views: v });
-                  modal("");
-                  if (running) void launch({ ...c, views: v });
-                }}
-              />
-            )}
-            {popup === "Save" && (
-              <>
-                <h2>Save workspace</h2>
-                <p>
-                  Query strings and typed values are removed. Check URL paths
-                  and selectors for private details.
-                </p>
-                <input
-                  placeholder="Project name"
-                  value={name}
-                  onChange={(e) => title(e.target.value)}
-                />
-                <button
-                  className="primary"
-                  onClick={async () => {
-                    if (
-                      base.saved.some((s) => s.name === name.trim()) &&
-                      !confirm("Replace workspace?")
-                    )
-                      return;
-                    init({ ...base, saved: await api.call("save", { name }) });
+      <Presence>
+        {popup && (
+          <div
+            className="veil"
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) modal("");
+            }}
+          >
+            <div role="dialog" aria-modal="true" key={popup} className="dialog">
+              <button className="close" title="Close" onClick={() => modal("")}>
+                <X />
+              </button>
+              {popup === "Environments" && (
+                <Settings
+                  cfg={c}
+                  base={base.defaults.views}
+                  save={(v) => {
+                    config({ ...c, views: v });
                     modal("");
-                    notify("Workspace saved");
-                  }}
-                >
-                  Save
-                </button>
-              </>
-            )}
-            {popup === "Preferences" && (
-              <>
-                <h2>Preferences</h2>
-                <section>
-                  <button
-                    onClick={() => paint(theme === "dark" ? "light" : "dark")}
-                  >
-                    Theme · {theme}
-                  </button>
-                  <button onClick={() => language(fa ? "en" : "fa")}>
-                    English / فارسی
-                  </button>
-                  <button onClick={() => api.call("updates")}>
-                    Check releases
-                  </button>
-                </section>
-                <p>
-                  Storage includes saved recipes, report history and image
-                  baselines. Browser sessions are temporary. No telemetry.
-                </p>
-                <button
-                  className="danger"
-                  onClick={async () => {
-                    if (
-                      confirm(
-                        "Permanently clear workspaces, baselines and reports?",
-                      )
-                    ) {
-                      await api.call("clear");
-                      localStorage.removeItem("templates");
-                      init({ ...base, saved: [], history: [] });
-                      details(undefined);
-                      selectRun(undefined);
-                      modal("");
-                    }
-                  }}
-                >
-                  Clear saved data
-                </button>
-              </>
-            )}
-            {popup === "Connect" && <Connections />}
-            {popup === "Cloud" && (
-              <Connections
-                cloud={(user, key) =>
-                  launch(
-                    { ...c, views: [base.defaults.views[0]] },
-                    { user, key },
-                  )
-                }
-              />
-            )}
-            {popup === "Commands" && (
-              <>
-                <h2>Commands</h2>
-                <input
-                  placeholder="Search panels…"
-                  autoFocus
-                  value={startCmd}
-                  onChange={(e) => cmd(e.target.value)}
-                  onKeyDown={(e) => {
-                    const i = tabs.findIndex((x) =>
-                      x.toLowerCase().includes(startCmd.toLowerCase()),
-                    );
-                    if (running && e.key === "Enter" && i >= 0) navigate(i);
+                    if (running) void launch({ ...c, views: v });
                   }}
                 />
-                <section>
-                  {running &&
-                    tabs.map(
-                      (x, i) =>
-                        x.toLowerCase().includes(startCmd.toLowerCase()) && (
-                          <button key={x} onClick={() => navigate(i)}>
-                            {x}
-                          </button>
-                        ),
-                    )}
-                  <button onClick={() => modal("Environments")}>
-                    Environments
+              )}
+              {popup === "Save" && (
+                <>
+                  <h2>Save workspace</h2>
+                  <p>
+                    Query strings and typed values are removed. Check URL paths
+                    and selectors for private details.
+                  </p>
+                  <input
+                    placeholder="Project name"
+                    value={name}
+                    onChange={(e) => title(e.target.value)}
+                  />
+                  <button
+                    className="primary"
+                    onClick={async () => {
+                      if (
+                        base.saved.some((s) => s.name === name.trim()) &&
+                        !confirm("Replace workspace?")
+                      )
+                        return;
+                      init({
+                        ...base,
+                        saved: await api.call("save", { name }),
+                      });
+                      modal("");
+                      notify("Workspace saved");
+                    }}
+                  >
+                    Save
                   </button>
-                  <button onClick={() => modal("Preferences")}>
-                    Preferences
+                </>
+              )}
+              {popup === "Preferences" && (
+                <>
+                  <h2>Preferences</h2>
+                  <section>
+                    <button
+                      onClick={() => paint(theme === "dark" ? "light" : "dark")}
+                    >
+                      Theme · {theme}
+                    </button>
+                    <button onClick={() => language(fa ? "en" : "fa")}>
+                      English / فارسی
+                    </button>
+                    <button
+                      aria-pressed={reduced}
+                      onClick={() => setReduced(!reduced)}
+                    >
+                      {t("Reduce motion", "کاهش حرکت")}
+                    </button>
+                    <button onClick={() => api.call("updates")}>
+                      Check releases
+                    </button>
+                  </section>
+                  <p>
+                    Storage includes saved recipes, report history and image
+                    baselines. Browser sessions are temporary. No telemetry.
+                  </p>
+                  <button
+                    className="danger"
+                    onClick={async () => {
+                      if (
+                        confirm(
+                          "Permanently clear workspaces, baselines and reports?",
+                        )
+                      ) {
+                        await api.call("clear");
+                        localStorage.removeItem("templates");
+                        init({ ...base, saved: [], history: [] });
+                        details(undefined);
+                        selectRun(undefined);
+                        modal("");
+                      }
+                    }}
+                  >
+                    Clear saved data
                   </button>
-                </section>
-              </>
-            )}
+                </>
+              )}
+              {popup === "Connect" && <Connections />}
+              {popup === "Cloud" && (
+                <Connections
+                  cloud={(user, key) =>
+                    launch(
+                      { ...c, views: [base.defaults.views[0]] },
+                      { user, key },
+                    )
+                  }
+                />
+              )}
+              {popup === "Commands" && (
+                <>
+                  <h2>Commands</h2>
+                  <input
+                    placeholder="Search panels…"
+                    autoFocus
+                    value={startCmd}
+                    onChange={(e) => cmd(e.target.value)}
+                    onKeyDown={(e) => {
+                      const i = tabs.findIndex((x) =>
+                        x.toLowerCase().includes(startCmd.toLowerCase()),
+                      );
+                      if (running && e.key === "Enter" && i >= 0) navigate(i);
+                    }}
+                  />
+                  <section>
+                    {running &&
+                      tabs.map(
+                        (x, i) =>
+                          x.toLowerCase().includes(startCmd.toLowerCase()) && (
+                            <button
+                              key={x}
+                              onClick={() => moveWorkspace(() => navigate(i))}
+                            >
+                              {x}
+                            </button>
+                          ),
+                      )}
+                    <button onClick={() => modal("Environments")}>
+                      Environments
+                    </button>
+                    <button onClick={() => modal("Preferences")}>
+                      Preferences
+                    </button>
+                  </section>
+                </>
+              )}
+            </div>
           </div>
-        </div>
-      )}
-      {(message || working) && (
-        <div className="toast" role="status" onClick={() => say("")}>
-          {message || working + "…"}
-        </div>
-      )}
+        )}
+      </Presence>
+      <Presence>
+        {(message || working) && (
+          <div className="toast" role="status" onClick={() => say("")}>
+            {!message && <div className="spinner" aria-hidden="true" />}
+            {message || working + "…"}
+          </div>
+        )}
+      </Presence>
     </main>
   );
 }

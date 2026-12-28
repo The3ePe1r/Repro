@@ -1,0 +1,283 @@
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+[hidden] {
+  display: none !important;
+}
+.tabs {
+  position: relative;
+  isolation: isolate;
+}
+.tab-indicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 2px;
+  transform-origin: left center;
+  pointer-events: none;
+  background: var(--accent);
+}
+.toast {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.spinner {
+  display: block;
+  width: 15px;
+  height: 15px;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.screen .placeholder {
+  position: relative;
+  width: 83%;
+  height: 78%;
+  border-radius: 7px;
+  background: var(--surface);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.placeholder::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 25%,
+    var(--soft),
+    transparent 75%
+  );
+  opacity: 0.55;
+  transform: translateX(-100%);
+}
+.hunt-meter {
+  height: 6px;
+  background: var(--soft);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 18px 0 10px;
+}
+.hunt-meter div {
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+}
+[dir="rtl"] .hunt-meter div {
+  transform-origin: right;
+}
+.hunt-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.hunt-status .spinner {
+  color: var(--accent);
+}
+:root[data-motion="full"] {
+  button {
+    transition:
+      background-color 140ms,
+      color 140ms,
+      border-color 140ms,
+      opacity 160ms,
+      scale 180ms var(--ease-out);
+  }
+  button:active:enabled {
+    scale: 0.965;
+    transition-duration: 70ms;
+  }
+  button svg {
+    transition:
+      translate 200ms var(--ease-out),
+      rotate 240ms var(--ease-out);
+  }
+  form .primary:hover:enabled svg {
+    translate: 3px 0;
+  }
+  button[title="Preferences"]:hover svg,
+  .close:hover svg {
+    rotate: 30deg;
+  }
+  .launcher,
+  form label,
+  input,
+  select,
+  article {
+    transition:
+      border-color 180ms,
+      background-color 160ms;
+  }
+  .launcher:focus-within {
+    border-color: color-mix(in srgb, var(--accent) 38%, var(--edge));
+  }
+  .home header,
+  .landing > :is(.eyebrow, h1, p, .launcher, nav),
+  .workspace > header,
+  .workspace > aside,
+  .workspace > footer,
+  .stage > article,
+  .panel,
+  .hunt-row,
+  .hunt-summary,
+  .evidence,
+  .proof img,
+  .screen img {
+    animation: arrive 290ms var(--ease-out) backwards;
+  }
+  .landing h1 {
+    animation-delay: 35ms;
+  }
+  .landing > p {
+    animation-delay: 65ms;
+  }
+  .landing .launcher {
+    animation-delay: 95ms;
+  }
+  .landing nav {
+    animation-delay: 125ms;
+  }
+  .home header strong path {
+    stroke-dasharray: 110;
+    animation: trace 650ms var(--ease-out);
+  }
+  .stage > article:nth-child(2),
+  .hunt-row:nth-of-type(4) {
+    animation-delay: 32ms;
+  }
+  .stage > article:nth-child(3),
+  .hunt-row:nth-of-type(5) {
+    animation-delay: 64ms;
+  }
+  .panel {
+    animation-duration: 185ms;
+  }
+  .tab-indicator {
+    transition: transform 230ms var(--ease-out);
+  }
+  .veil {
+    animation: fade 160ms both;
+  }
+  .dialog {
+    animation: lift 230ms var(--ease-out) both;
+  }
+  .toast {
+    animation: lift 210ms var(--ease-out) both;
+  }
+  .veil[inert],
+  .toast[inert] {
+    animation: dismiss 140ms var(--ease-in) forwards;
+    pointer-events: none;
+  }
+  .veil[inert] .dialog {
+    animation: lower 140ms var(--ease-in) forwards;
+  }
+  .spinner {
+    animation: turn 850ms linear infinite;
+  }
+  .placeholder::after {
+    animation: sweep 1.4s ease-in-out infinite;
+  }
+  .finder {
+    transition:
+      opacity 140ms,
+      translate 200ms var(--ease-out),
+      scale 200ms var(--ease-out),
+      display 200ms allow-discrete,
+      overlay 200ms allow-discrete;
+    opacity: 0;
+    translate: 0 9px;
+    scale: 0.985;
+  }
+  .finder[open] {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  .finder::backdrop {
+    transition:
+      opacity 160ms,
+      display 160ms allow-discrete,
+      overlay 160ms allow-discrete;
+    opacity: 0;
+  }
+  .finder[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .finder[open] {
+      opacity: 0;
+      translate: 0 9px;
+      scale: 0.985;
+    }
+    .finder[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  .hunt-meter div {
+    transition: transform 170ms linear;
+  }
+  .strip div {
+    animation: sample 150ms var(--ease-out);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 9px;
+  }
+}
+@keyframes lift {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+    scale: 0.98;
+  }
+}
+@keyframes lower {
+  to {
+    translate: 0 5px;
+    scale: 0.99;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dismiss {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes trace {
+  from {
+    stroke-dashoffset: 110;
+  }
+}
+@keyframes sample {
+  from {
+    opacity: 0;
+    scale: 1 0.35;
+  }
+}
+:root[data-motion="reduce"] * {
+  transition: none !important;
+  animation: none !important;
+}

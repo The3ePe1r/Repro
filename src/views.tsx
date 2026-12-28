@@ -278,35 +278,90 @@ export function Preview({
     [error, fail] = useState(false),
     [fit, zoom] = useState(true);
   const node = useRef<HTMLImageElement>(null);
+  const wake = useRef<() => void>(() => {});
+  const inFlight = useRef<Promise<string> | null>(null);
   useEffect(() => {
-    let live = true,
-      timer = 0;
     if (paused || !s.ready || busy) return;
+    let live = true,
+      timer = 0,
+      pending = false,
+      hotUntil = 0;
     async function poll() {
+      if (!live || pending || document.hidden) return;
+      pending = true;
+      const start = performance.now();
+      // A change of focus can restart this effect during a capture.
+      // Share that frame instead of starting a second capture.
+      const request = (inFlight.current ??= api.call<string>("frame", { id }));
+      let retry = false;
       try {
-        const data = await api.call<string>("frame", { id });
+        const data = await request;
         if (live) {
           image(data);
           fail(false);
         }
       } catch {
+        retry = true;
         if (live) fail(true);
+      } finally {
+        if (inFlight.current === request) inFlight.current = null;
+        pending = false;
       }
-      if (live)
-        timer = window.setTimeout(
-          poll,
-          document.hidden ? 1500 : active ? 175 : 530,
-        );
+      if (!live || document.hidden) return;
+      const now = performance.now();
+      const delay = retry ? 750 : now < hotUntil ? 40 : active ? 180 : 560;
+      timer = window.setTimeout(poll, Math.max(8, delay - (now - start)));
     }
-    poll();
+    function refresh() {
+      window.clearTimeout(timer);
+      hotUntil = performance.now() + 420;
+      void poll();
+    }
+    wake.current = refresh;
+    document.addEventListener("visibilitychange", refresh);
+    void poll();
     return () => {
       live = false;
-      clearTimeout(timer);
+      wake.current = () => {};
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", refresh);
     };
   }, [id, paused, active, s.ready, busy]);
+
+  const wheel = useRef({ delta: 0, scheduled: 0, running: false });
+  useEffect(() => {
+    const state = wheel.current;
+    return () => {
+      cancelAnimationFrame(state.scheduled);
+      state.scheduled = state.delta = 0;
+    };
+  }, [busy, paused, fit, mirror]);
+  function scrollPreview(delta: number) {
+    const state = wheel.current;
+    state.delta += delta;
+    if (state.running || state.scheduled) return;
+    state.scheduled = requestAnimationFrame(async () => {
+      state.scheduled = 0;
+      const dy = state.delta;
+      state.delta = 0;
+      if (!dy) return;
+      state.running = true;
+      try {
+        const recorded = await api.call<Step[]>("wheel", { id, dy, mirror });
+        if (node.current) {
+          steps(recorded);
+          wake.current();
+        }
+      } finally {
+        state.running = false;
+        if (state.delta) scrollPreview(0);
+      }
+    });
+  }
   const Icon = s.width < 600 ? Smartphone : s.width < 1000 ? Tablet : Monitor;
   return (
     <article
+      hidden={focus && !active}
       className={active ? "active" : ""}
       onPointerDown={select}
       onDragOver={(e) => e.preventDefault()}
@@ -345,7 +400,9 @@ export function Preview({
         {!s.ready || error ? (
           <p>View unavailable · see Timeline</p>
         ) : !frame ? (
-          <p>Rendering…</p>
+          <div className="placeholder" role="status">
+            Rendering…
+          </div>
         ) : (
           <img
             ref={node}
@@ -365,7 +422,9 @@ export function Preview({
               )
                 return;
               e.preventDefault();
-              void api.call("type", { id, key: e.key });
+              void api
+                .call("type", { id, key: e.key })
+                .then(() => wake.current());
             }}
             onClick={async (e) => {
               if (paused || busy) return;
@@ -377,12 +436,10 @@ export function Preview({
                 mirror,
               });
               steps(value);
+              wake.current();
             }}
-            onWheel={async (e) => {
-              if (!paused && !busy && fit)
-                steps(
-                  await api.call<Step[]>("wheel", { id, dy: e.deltaY, mirror }),
-                );
+            onWheel={(e) => {
+              if (!paused && !busy && fit) scrollPreview(e.deltaY);
             }}
           />
         )}

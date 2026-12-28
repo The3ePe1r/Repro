@@ -35,11 +35,55 @@ const fs = require("node:fs"),
       if (m.type() === "error") console.error(m.text());
     });
     await w.getByText("Explore demo").waitFor();
+    await w.emulateMedia({ reducedMotion: "no-preference" });
+    await w.locator('html[data-motion="full"]').waitFor();
     await shot("welcome");
+    await click("Preferences");
+    await click("Reduce motion");
+    await w.locator('html[data-motion="reduce"]').waitFor();
+    await w.locator('[title="Close"]').click();
+    await w.locator(".veil").waitFor({ state: "detached" });
+    await click("Preferences");
+    assert.equal(
+      await w.locator(".dialog").evaluate((el) => el.getAnimations().length),
+      0,
+    );
+    await click("Reduce motion");
+    await w.locator('[title="Close"]').click();
+    await w.emulateMedia({ reducedMotion: "reduce" });
+    await w.locator('html[data-motion="reduce"]').waitFor();
+    await w.emulateMedia({ reducedMotion: "no-preference" });
+    await w.locator('html[data-motion="full"]').waitFor();
     await click("Explore demo");
     await w.locator(".screen img").nth(2).waitFor();
     await w.getByText("footer#journal", { exact: true }).waitFor();
     await shot("workspace");
+    await w.locator('button[title="Focus view"]').first().click();
+    assert.equal(await w.locator(".stage article:visible").count(), 1);
+    assert.equal(await w.locator(".stage article img").count(), 3);
+    await w.locator('button[title="Focus view"]').first().click();
+    await w.locator(".stage article:visible").nth(2).waitFor();
+    // Interrupt a resize and verify the indicator lands on the final tab.
+    const moves = await w.evaluate(() => {
+      const tabs = document.querySelectorAll(".tabs button");
+      tabs[3].click();
+      const moving = document
+        .querySelector("aside")
+        .getAnimations()
+        .some((animation) => animation.id === "repro");
+      for (const index of [4, 2, 0]) tabs[index].click();
+      return moving;
+    });
+    assert.equal(moves, true);
+    await w.waitForFunction(() => {
+      const rect = (sel) => document.querySelector(sel).getBoundingClientRect();
+      const active = rect('.tabs button[aria-pressed="true"]'),
+        marker = rect(".tab-indicator");
+      return (
+        Math.abs(active.left - marker.left) < 1.1 &&
+        Math.abs(active.width - marker.width) < 1.1
+      );
+    });
     await click("Find bugs");
     const finder = w.getByRole("dialog", { name: "Find bugs" });
     await finder.getByRole("button", { name: "chromium" }).click();

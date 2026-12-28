@@ -26,6 +26,12 @@ On Linux install Playwright's system dependencies first with npx playwright inst
 4. Save a baseline in **Compare**. Try **Simulate → rtl**, compare against the baseline, and reset. Visual differences need review.
 5. Press **Inspect**. Open **Reports** for history, portable recipes, issue filing or export. Use Ctrl/Cmd K for commands.
 
+## Motion and preview controls
+
+Use the focus icon to expand a browser. Switching back keeps the other previews in place. Tabs, resizable panels and reordered cards animate from their current positions, even when interrupted. Preview capture speeds up briefly during input, pauses for hidden views and waits for each pending capture before requesting another.
+
+**Preferences → Reduce motion** turns off interface animation. Repro also honors the operating system setting. This preference only changes the desktop interface. Use **Environments → Reduced motion** to test the target page separately. The previews are sampled browser screenshots. Their refresh rate depends on rendering and capture time.
+
 ## Find a browser-specific bug
 
 [Watch the bug walkthrough](https://github.com/The3ePe1r/Repro/raw/refs/heads/main/docs/find-bugs.mp4)
