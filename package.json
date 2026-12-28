@@ -1,6 +1,6 @@
 {
   "name": "repro-desktop",
-  "version": "1.0.0-rc.5",
+  "version": "1.0.0-rc.6",
   "private": true,
   "description": "Test and reproduce layout differences across browsers",
   "author": "Repro",

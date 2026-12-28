@@ -943,9 +943,13 @@ function App() {
           </aside>
           <footer>
             <i className={active.ready ? "ok" : "bad"} />
-            {active.name} · {active.engine} {active.version} · {active.width} ×{" "}
-            {active.height}
-            <span />
+            <span
+              className="view-status"
+              title={`${active.name} · ${active.engine} ${active.version ?? ""} · ${active.width} × ${active.height}`}
+            >
+              {active.name} · {active.engine} {active.version} · {active.width}{" "}
+              × {active.height}
+            </span>
             {mirror ? (
               <button
                 title="Sync current non-sensitive standalone text field"

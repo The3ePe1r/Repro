@@ -715,3 +715,81 @@ textarea {
     background-color: var(--accent);
   }
 }
+
+/* Contain Repro's own chrome, not the pages under test. Long diagnostic
+   selectors, URLs and names must wrap, without hiding functional scrollbars. */
+main {
+  overflow-wrap: anywhere;
+}
+button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.workspace {
+  grid-template-columns: minmax(0, 1fr);
+}
+.workspace > header,
+.workspace > footer,
+.stage,
+.panel,
+.finder fieldset,
+.hunt-row > div,
+.evidence > *,
+.evidence dl dd {
+  min-width: 0;
+}
+.workspace > header button,
+.tabs button,
+.viewtop button,
+.viewbottom button,
+footer button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.viewtop b {
+  min-width: 0;
+  white-space: nowrap;
+}
+.view-status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.finding {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.finding span,
+.finding code {
+  max-width: 100%;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+.finding span {
+  flex: 1 1 180px;
+}
+.finding code {
+  flex: 0 1 200px;
+}
+.panel details,
+.panel pre,
+.hunt-row > div,
+.hunt-actions {
+  max-width: 100%;
+}
+.evidence {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.evidence dl div {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.evidence dl dd {
+  margin-inline-start: 0;
+  max-width: 100%;
+  text-align: end;
+}
+.toast {
+  max-width: calc(100vw - 32px);
+}
