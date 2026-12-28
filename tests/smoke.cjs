@@ -1,0 +1,73 @@
+const { _electron: electron } = require("playwright");
+const assert = require("node:assert/strict");
+const fs = require("node:fs"),
+  path = require("node:path");
+(async () => {
+  const data = fs.mkdtempSync(
+    path.join(require("node:os").tmpdir(), "repro-test-"),
+  );
+  const app = await electron.launch({
+    executablePath: process.env.REPRO_BINARY || undefined,
+    args: [
+      "--user-data-dir=" + data,
+      ...(process.env.REPRO_BINARY ? [] : ["."]),
+    ],
+    timeout: 18000,
+  });
+  try {
+    const w = await app.firstWindow();
+    w.setDefaultTimeout(18000);
+    w.on("pageerror", (e) => console.error(e.message));
+    const shot = async (name) => {
+      for (let attempt = 0; attempt < 4; attempt++) {
+        await w.waitForTimeout(300);
+        try {
+          return await w.screenshot({ path: "release/" + name + ".png" });
+        } catch (e) {
+          if (attempt === 3 || !String(e).includes("capture screenshot"))
+            throw e;
+        }
+      }
+    };
+    const click = (name) =>
+      w.getByRole("button", { name, exact: true }).first().click();
+    w.on("console", (m) => {
+      if (m.type() === "error") console.error(m.text());
+    });
+    await w.getByText("Explore demo").waitFor();
+    await shot("welcome");
+    await click("Explore demo");
+    await w.locator(".screen img").nth(2).waitFor();
+    await w.getByText("footer#journal", { exact: true }).waitFor();
+    await shot("workspace");
+    await click("Breakpoints");
+    await click("Scan Phone");
+    await w.getByText(/360–412px/).waitFor();
+    await shot("breakpoints");
+    await click("Record");
+    await w.locator(".panel button").first().click();
+    await w.locator(".screen img").first().hover();
+    await w.mouse.wheel(0, 250);
+    await w.getByText("1 · scroll").waitFor();
+    await w.locator(".panel button").first().click();
+    await click("Replay selected");
+    await w.getByText(/View 1 · Passed/).waitFor();
+    await click("Compare");
+    await click("Save baseline");
+    await w.getByText("Baseline saved").waitFor();
+    await w.locator(".panel .primary").click();
+    await w.getByText(/pixels changed/).waitFor();
+    await click("Inspect");
+    await w.getByText("Findings", { exact: false }).first().waitFor();
+    await click("Reports");
+    await w.getByText(/#1 · demo/).waitFor();
+    await shot("reports");
+    assert.equal(await w.evaluate(() => typeof window.require), "undefined");
+    console.log("Electron UI flow passed");
+  } finally {
+    await app.close();
+  }
+})().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});

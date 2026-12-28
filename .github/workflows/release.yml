@@ -1,0 +1,77 @@
+name: Build and verify Repro
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 55
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm test
+      - run: npm run integration
+      - run: npm run build
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a -s '-screen 0 1600x1000x24' npm run smoke
+      - if: runner.os != 'Linux'
+        run: npm run smoke
+      - run: npm run extensions
+      - run: npm run dist
+      - if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a -s '-screen 0 1600x1000x24' node tests/packaged.cjs
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          npm run demo
+      - if: runner.os != 'Linux'
+        run: node tests/packaged.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Repro-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            release/*.exe
+            release/*.dmg
+            release/*.deb
+            release/*.AppImage
+            release/*.mp4
+            release/*.png
+            release/Repro-*.zip
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: downloads
+      - name: Assemble verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir publish
+          cp downloads/Repro-Linux/* publish/
+          cp downloads/Repro-Windows/*.exe downloads/Repro-macOS/*.dmg publish/
+          cd publish
+          sha256sum * > SHA256SUMS
+          flags=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag "${flags[@]}" --notes 'Unsigned desktop builds. Verify SHA256SUMS, review source and respect OS security warnings. Third-party integrations require your own credentials.' *

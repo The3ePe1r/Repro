@@ -1,0 +1,111 @@
+<!doctype html><meta charset="UTF-8" /><meta
+  name="viewport"
+  content="width=device-width"
+/><style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: #f7f5ed;
+    color: #223529;
+    font: 16px system-ui;
+  }
+  header,
+  main,
+  footer {
+    padding: 5% 7%;
+  }
+  header,
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header {
+    font-weight: 800;
+    font-size: 22px;
+  }
+  a {
+    font: 14px system-ui;
+    color: inherit;
+  }
+  main {
+    min-height: 86vh;
+  }
+  h1 {
+    font: normal clamp(42px, 7vw, 102px)/0.99 Georgia;
+    letter-spacing: -0.05em;
+    margin: 24px 0;
+  }
+  small {
+    letter-spacing: 3px;
+    font-size: 11px;
+  }
+  p {
+    max-width: 430px;
+    line-height: 1.6;
+  }
+  button {
+    background: #243c2d;
+    color: white;
+    padding: 15px 25px;
+    border: 0;
+    border-radius: 32px;
+  }
+  article {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4vw;
+    align-items: center;
+  }
+  .art {
+    background: repeating-radial-gradient(
+      ellipse at 70% 100%,
+      #375e45 0 14px,
+      #c9e58e 15px 17px,
+      #52745c 18px 29px
+    );
+    aspect-ratio: 0.88;
+    border-radius: 49% 49% 4px 4px;
+  }
+  footer {
+    background: #d6e8ae;
+    min-height: 180px;
+  }
+  @media (max-width: 740px) {
+    article {
+      display: block;
+    }
+    .art {
+      margin-top: 32px;
+      aspect-ratio: 1.3;
+    }
+  }
+  @media (min-width: 360px) and (max-width: 414px) {
+    .newsletter {
+      width: 460px;
+    }
+  }
+</style>
+<header>Folio. <a href="#journal">Journal ↘</a></header>
+<main>
+  <article>
+    <div>
+      <small>FIELD NOTES / 01</small>
+      <h1>Grow a little slower.</h1>
+      <p>
+        A seasonal journal about plants, places and the people who care for
+        them.
+      </p>
+      <button onclick="document.querySelector('footer').scrollIntoView()">
+        Read the journal ↓
+      </button>
+    </div>
+    <div class="art"></div>
+  </article>
+</main>
+<footer id="journal" class="newsletter">
+  The spring collection
+  <button onclick="throw Error('Demo failure');">Try error</button>
+</footer>

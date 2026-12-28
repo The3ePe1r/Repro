@@ -1,0 +1,493 @@
+const {
+  app,
+  ipcMain,
+  BrowserWindow,
+  dialog,
+  shell,
+  Menu,
+} = require("electron");
+const path = require("node:path"),
+  fs = require("node:fs"),
+  crypto = require("node:crypto");
+const { pathToFileURL } = require("node:url");
+if (app.isPackaged)
+  process.env.PLAYWRIGHT_BROWSERS_PATH = path.join(
+    process.resourcesPath,
+    "browsers",
+  );
+const { DatabaseSync } = require("node:sqlite");
+const { Lab, diff } = require("./lab.cjs");
+const { defaults, recipe, view, step } = require("./schema.cjs");
+const { target } = require("./rules.cjs");
+const { summary, render, exportTest } = require("./report.cjs");
+const { remote, android, submit } = require("./connect.cjs");
+const entry = pathToFileURL(path.join(__dirname, "../dist/index.html")).href;
+let win,
+  db,
+  opening = false,
+  quitting = false,
+  external;
+const send = (kind, data) => {
+  if (win && !win.isDestroyed()) win.webContents.send("update", kind, data);
+};
+const lab = new Lab(send);
+const hash = (v) =>
+  crypto.createHash("sha256").update(JSON.stringify(v)).digest("hex");
+function saved() {
+  return db
+    .prepare("select name, updated from workspace order by updated desc")
+    .all();
+}
+function workspace(name) {
+  const row = db.prepare("select cfg from workspace where name=?").get(name);
+  if (!row) throw Error("Project not found");
+  return recipe.parse(JSON.parse(row.cfg));
+}
+function requested(url) {
+  try {
+    const u = new URL(url);
+    if (u.protocol === "repro:" && u.hostname === "open") {
+      const addr = target(u.searchParams.get("url"));
+      external = addr.origin + addr.pathname;
+      if (win) {
+        send("url", external);
+        win.show();
+        win.focus();
+      }
+    }
+  } catch {}
+}
+async function save(name, bytes) {
+  const { filePath, canceled } = await dialog.showSaveDialog(win, {
+    defaultPath: name,
+  });
+  if (!canceled) {
+    await fs.promises.writeFile(filePath, bytes);
+    return "Saved";
+  }
+  return "Cancelled";
+}
+async function importFile() {
+  const r = await dialog.showOpenDialog(win, {
+    properties: ["openFile"],
+    filters: [{ name: "Repro recipe", extensions: ["json"] }],
+  });
+  if (r.canceled) return null;
+  if (fs.statSync(r.filePaths[0]).size > 500000)
+    throw Error("Recipe exceeds 500 KB");
+  return recipe.parse(
+    JSON.parse(await fs.promises.readFile(r.filePaths[0], "utf8")),
+  );
+}
+async function pdf(data) {
+  const paper = new BrowserWindow({
+    show: false,
+    webPreferences: { sandbox: true, javaScript: false },
+  });
+  try {
+    await paper.loadURL(
+      "data:text/html;charset=utf-8," +
+        encodeURIComponent(render(data, "html")),
+    );
+    return await paper.webContents.printToPDF({ printBackground: true });
+  } finally {
+    paper.destroy();
+  }
+}
+function history() {
+  return db
+    .prepare("select id,created,origin,n from runs order by id desc limit 60")
+    .all();
+}
+function getRun(id) {
+  const row = db.prepare("select report from runs where id=?").get(id);
+  if (!row) throw Error("Run not found");
+  return JSON.parse(row.report);
+}
+async function review() {
+  await Promise.all(
+    lab.slots.map(async (s) => {
+      await lab.check(s.id);
+    }),
+  );
+  const data = summary(lab);
+  db.prepare("insert into runs(created,origin,n,report) values(?,?,?,?)").run(
+    data.time,
+    data.origin,
+    data.views.flatMap((v) => v.issues).length,
+    JSON.stringify(data),
+  );
+  db.exec(
+    "delete from runs where id not in (select id from runs order by id desc limit 60)",
+  );
+  return { data, history: history() };
+}
+async function capture(id, mask) {
+  const p = lab.slot(id).page;
+  const masks = (mask || "")
+    .split(",")
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .map((x) => p.locator("css=" + x));
+  return p.screenshot({
+    type: "png",
+    scale: "css",
+    animations: "disabled",
+    mask: masks,
+    maskColor: "#888888",
+  });
+}
+async function dispatch(e, cmd, args) {
+  if (
+    e.sender !== win.webContents ||
+    e.senderFrame !== win.webContents.mainFrame ||
+    e.senderFrame.url !== entry
+  )
+    throw Error("Forbidden sender");
+  const a = args || {},
+    id = a.id ?? 0;
+  if (opening && cmd !== "initial") throw Error("Loading browsers");
+  if (lab.busy && !["pause", "cancel", "frame", "state"].includes(cmd))
+    throw Error("Stop the scan first");
+  switch (cmd) {
+    case "initial":
+      return { defaults, saved: saved(), history: history(), external };
+    case "load":
+      return workspace(a.name);
+    case "import":
+      return importFile();
+    case "open": {
+      opening = true;
+      try {
+        const cfg = recipe.parse(a.cfg);
+        if (a.cloud) {
+          if (
+            cfg.views.length !== 1 ||
+            cfg.views[0].engine !== "chromium" ||
+            !cfg.url.startsWith("https://") ||
+            cfg.views[0].url
+          )
+            throw Error("Use a single Chromium view and one public HTTPS URL");
+        }
+        const result = await lab.open(
+          cfg,
+          a.cloud ? remote(a.user, a.key) : undefined,
+        );
+        return result;
+      } finally {
+        opening = false;
+      }
+    }
+    case "home":
+      await lab.close();
+      return saved();
+    case "save": {
+      if (!a.name?.trim()) throw Error("Give the workspace a name");
+      db.prepare("insert or replace into workspace values(?,?,?)").run(
+        a.name.trim().slice(0, 90),
+        JSON.stringify(lab.dna()),
+        Date.now(),
+      );
+      return saved();
+    }
+    case "remove":
+      db.prepare("delete from workspace where name=?").run(a.name);
+      return saved();
+    case "clear":
+      db.exec(
+        "delete from workspace;delete from runs;delete from baselines;vacuum",
+      );
+      return [];
+    case "state":
+      return lab.state();
+    case "frame":
+      return (await lab.frame(id)).toString("base64");
+    case "shot":
+      return save("Repro-" + id + ".png", await lab.frame(id, true));
+    case "scan":
+      return lab.scan(id, a);
+    case "pause":
+      lab.paused = !lab.paused;
+      return lab.paused;
+    case "cancel":
+      lab.stop = true;
+      return;
+    case "resize": {
+      const s = lab.slot(id),
+        v = view.parse({
+          ...s.v,
+          width: a.width,
+          height: a.height || s.v.height,
+        });
+      await s.page.setViewportSize({ width: v.width, height: v.height });
+      Object.assign(s.v, v);
+      await lab.check(id, false);
+      return lab.state();
+    }
+    case "review":
+      return review();
+    case "snapshot": {
+      const p = lab.slot(id).page;
+      return p.evaluate(() =>
+        Array.from(
+          document.querySelectorAll(
+            "h1,h2,h3,button,a[href],input,select,img,main,footer,[role]",
+          ),
+        )
+          .slice(0, 200)
+          .map((el) => ({
+            tag: el.localName,
+            id: el.id,
+            role: el.getAttribute("role"),
+            visible: !!el.getClientRects().length,
+            width: Math.round(el.getBoundingClientRect().width),
+          })),
+      );
+    }
+    case "click":
+      await lab.click(id, a.x, a.y, a.mirror, a.kind);
+      return lab.steps;
+    case "action":
+      return lab.action(id, a.step, a.mirror);
+    case "input-sync": {
+      const s = lab.slot(id);
+      const value = await s.page.evaluate(() => {
+        const el = document.activeElement;
+        if (
+          !el ||
+          !el.matches("input[type=search],input[type=text]") ||
+          el.closest("form") ||
+          !el.id ||
+          /token|secret|password|credit|address|phone|otp|email|card|user/i.test(
+            [el.name, el.id, el.autocomplete].join(" "),
+          )
+        )
+          return null;
+        return { selector: "#" + CSS.escape(el.id), value: el.value };
+      });
+      if (!value)
+        throw Error(
+          "Only standalone text/search fields with an ID can be synced",
+        );
+      return lab.action(id, { ...value, type: "input" }, true);
+    }
+    case "type": {
+      const s = lab.slot(id),
+        p = s.page;
+      if (a.key.length === 1) await p.keyboard.insertText(a.key);
+      else if (
+        [
+          "Tab",
+          "Enter",
+          "Escape",
+          "Backspace",
+          "ArrowDown",
+          "ArrowUp",
+          "ArrowLeft",
+          "ArrowRight",
+          "Delete",
+          "Space",
+        ].includes(a.key)
+      )
+        await p.keyboard.press(a.key);
+      return;
+    }
+    case "wheel": {
+      const p = lab.slot(id).page;
+      const n = await p.evaluate(
+        (delta) =>
+          Math.max(
+            0,
+            Math.min(
+              1,
+              (scrollY + delta) /
+                Math.max(
+                  1,
+                  document.documentElement.scrollHeight - innerHeight,
+                ),
+            ),
+          ),
+        a.dy,
+      );
+      return lab.action(id, { type: "scroll", amount: n }, a.mirror);
+    }
+    case "record":
+      lab.record = !!a.on;
+      return lab.steps;
+    case "steps":
+      lab.steps = step.array().max(200).parse(a.steps);
+      return lab.steps;
+    case "replay":
+      lab.stop = false;
+      lab.record = false;
+      return Promise.all(
+        lab.slots
+          .filter((s) => a.all || s.id === id)
+          .map((s) => lab.replay(s.id, lab.steps)),
+      );
+    case "rules":
+      lab.cfg = recipe.parse({
+        ...lab.cfg,
+        rules: a.rules,
+        ignored: a.ignored,
+      });
+      return lab.cfg;
+    case "chaos":
+      await Promise.all(
+        lab.slots
+          .filter((s) => a.all || s.id === id)
+          .map((s) => lab.simulate(s.id, a)),
+      );
+      return lab.state();
+    case "stress":
+      await Promise.all(
+        lab.slots
+          .filter((s) => a.all || s.id === id)
+          .map((s) => lab.stress(s.id, a.mode)),
+      );
+      return lab.state();
+    case "inspect": {
+      const p = lab.slot(id).page;
+      return p
+        .locator("css=" + a.selector)
+        .first()
+        .evaluate((el) => {
+          el.scrollIntoView({ block: "center" });
+          el.animate(
+            [
+              { outline: "4px solid #ff5938" },
+              { outline: "4px solid transparent" },
+            ],
+            2500,
+          );
+          const r = el.getBoundingClientRect(),
+            css = getComputedStyle(el);
+          return {
+            tag: el.localName,
+            width: Math.round(r.width),
+            height: Math.round(r.height),
+            parent: el.parentElement?.clientWidth,
+            display: css.display,
+            position: css.position,
+            margin: css.margin,
+            padding: css.padding,
+            overflow: css.overflow,
+            font: css.fontSize,
+            color: css.color,
+            children: Array.from(el.children)
+              .map((c) => c.localName)
+              .slice(0, 20),
+          };
+        });
+    }
+    case "baseline":
+    case "compare": {
+      const s = lab.slot(id),
+        key = hash([s.url, s.v.engine, s.v.width, s.v.height, s.v.dpr, a.mask]),
+        current = await capture(id, a.mask);
+      if (cmd === "baseline") {
+        db.prepare("insert or replace into baselines values(?,?)").run(
+          key,
+          current,
+        );
+        return "Baseline saved";
+      }
+      const base =
+        a.other < 0
+          ? db.prepare("select image from baselines where key=?").get(key)
+              ?.image
+          : await capture(a.other, a.mask);
+      if (!base)
+        throw Error("Save a baseline with this exact view and mask first.");
+      return {
+        ...(await diff(Buffer.from(base), current, a.threshold)),
+        before: Buffer.from(base).toString("base64"),
+        after: current.toString("base64"),
+      };
+    }
+    case "report":
+      return a.run ? getRun(a.run) : summary(lab);
+    case "export": {
+      const info = a.run ? getRun(a.run) : summary(lab);
+      if (a.format === "recipe")
+        return save("repro.json", JSON.stringify(lab.dna(), null, 2));
+      if (a.format === "test")
+        return save("repro.spec.ts", exportTest(lab.dna()));
+      if (!["pdf", "html", "md", "json"].includes(a.format))
+        throw Error("Invalid format");
+      return save(
+        "report." + a.format,
+        a.format === "pdf" ? await pdf(info) : render(info, a.format),
+      );
+    }
+    case "issue":
+      return submit({
+        provider: a.provider,
+        user: a.user,
+        project: a.project,
+        title: a.title,
+        body: a.body,
+        token: a.token,
+      });
+    case "android":
+      return android(a.user, a.key, a.model, target(lab.cfg.url).href).catch(
+        () => {
+          throw Error(
+            "Android session failed. Check credentials, device and plan.",
+          );
+        },
+      );
+    case "updates":
+      return shell.openExternal("https://github.com/The3ePe1r/Repro/releases");
+    default:
+      throw Error("Unknown command");
+  }
+}
+app.on("open-url", (e, url) => {
+  e.preventDefault();
+  requested(url);
+});
+if (!app.requestSingleInstanceLock()) app.quit();
+else {
+  app.on("second-instance", (_, argv) => argv.forEach(requested));
+  app.whenReady().then(() => {
+    process.argv.forEach(requested);
+    if (app.isPackaged) app.setAsDefaultProtocolClient("repro");
+    db = new DatabaseSync(path.join(app.getPath("userData"), "repro.sqlite"));
+    db.exec(
+      "create table if not exists workspace(name text primary key,cfg text,updated integer); create table if not exists runs(id integer primary key,created text,origin text,n integer,report text); create table if not exists baselines(key text primary key,image blob)",
+    );
+    ipcMain.handle("lab", dispatch);
+    Menu.setApplicationMenu(null);
+    win = new BrowserWindow({
+      width: 1480,
+      height: 940,
+      minWidth: 1060,
+      minHeight: 720,
+      backgroundColor: "#111316",
+      webPreferences: {
+        preload: path.join(__dirname, "preload.cjs"),
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: true,
+      },
+    });
+    win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+    win.webContents.on("will-navigate", (e) => e.preventDefault());
+    win.webContents.session.setPermissionRequestHandler((wc, p, cb) =>
+      cb(false),
+    );
+    win.on("close", (e) => {
+      if (!quitting) {
+        e.preventDefault();
+        quitting = true;
+        win.hide();
+        lab.close().finally(() => {
+          db.close();
+          app.quit();
+        });
+      }
+    });
+    win.loadURL(entry);
+  });
+}

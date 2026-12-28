@@ -1,0 +1,111 @@
+{
+  "name": "repro-desktop",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "description": "Test and reproduce layout differences across browsers",
+  "author": "Repro",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "npm run build && electron .",
+    "build": "tsc && vite build --base ./",
+    "test": "node --test tests/*.test.cjs",
+    "pack": "npm run build && npm run prepareAssets && npm run bundle-browsers && electron-builder --dir",
+    "dist": "npm run build && npm run prepareAssets && npm run bundle-browsers && electron-builder --publish never",
+    "browsers": "playwright install chromium firefox webkit",
+    "smoke": "node tests/smoke.cjs",
+    "cli": "node desktop/cli.cjs",
+    "integration": "node --test tests/*.integration.cjs",
+    "prepareAssets": "node tools/assets.cjs",
+    "extensions": "node tools/extension.cjs",
+    "postinstall": "node node_modules/electron/install.js",
+    "verify": "npm run build && npm test && npm run integration && npm run smoke",
+    "bundle-browsers": "node tools/browsers.cjs",
+    "demo": "node tools/demo.cjs",
+    "format": "prettier --write src desktop tests extension tools",
+    "publish:github": "node tools/publish.cjs"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "lucide-react": "^0.563.0",
+    "playwright": "1.66.1",
+    "axe-core": "^4.11.0",
+    "pixelmatch": "^7.1.0",
+    "pngjs": "^7.0.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "electron": "^42.0.0",
+    "electron-builder": "^26.0.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "prettier": "^3.7.4",
+    "adm-zip": "^0.5.16"
+  },
+  "build": {
+    "appId": "dev.repro.desktop",
+    "productName": "Repro",
+    "files": [
+      "dist/**",
+      "desktop/**",
+      "LICENSE"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "asar": true,
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.developer-tools",
+      "icon": "assets/icon.png",
+      "identity": null
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Development",
+      "maintainer": "The3ePe1r <The3ePe1r@users.noreply.github.com>",
+      "executableName": "repro",
+      "icon": "assets/icon.png",
+      "syncDesktopName": true
+    },
+    "extraResources": [
+      {
+        "from": "browsers",
+        "to": "browsers"
+      }
+    ],
+    "protocols": [
+      {
+        "name": "Repro",
+        "schemes": [
+          "repro"
+        ]
+      }
+    ],
+    "compression": "store",
+    "artifactName": "Repro-${version}-${os}-${arch}.${ext}",
+    "asarUnpack": [
+      "node_modules/playwright*/**/*"
+    ],
+    "electronDist": "node_modules/electron/dist",
+    "deb": {
+      "compression": "gz"
+    }
+  },
+  "license": "MIT",
+  "bin": {
+    "repro": "desktop/cli.cjs"
+  },
+  "homepage": "https://github.com/The3ePe1r/Repro",
+  "repository": "github:The3ePe1r/Repro",
+  "desktopName": "repro.desktop"
+}
