@@ -1,0 +1,131 @@
+.home nav .fm-trigger {
+  color: var(--accent);
+  background: var(--tint);
+}
+.fm {
+  width: min(860px, 93vw);
+  text-align: start;
+}
+.fm-setup > label:first-of-type,
+.fm-fields label {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+}
+.fm input:not([type="checkbox"]) {
+  width: 100%;
+  color: var(--fg);
+}
+.fm .fm-options {
+  padding: 12px 0;
+}
+.fm details {
+  border-block: 1px solid var(--edge);
+  padding: 14px 0;
+  margin-bottom: 16px;
+}
+.fm summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.fm details button {
+  background: var(--soft);
+}
+.fm-fields,
+.fm-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 14px 0;
+}
+.fm-consent {
+  margin: 16px 0;
+  align-items: start;
+  font-size: 13px;
+  cursor: pointer;
+}
+.fm-consent input {
+  accent-color: var(--accent);
+  flex: none;
+}
+.fm-status,
+.fm-empty,
+.fm-card {
+  border-radius: 12px;
+  background: var(--bg);
+  padding: 16px;
+  margin-top: 12px;
+}
+.fm-empty {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  justify-items: center;
+}
+.fm-empty svg {
+  color: var(--accent);
+  width: 32px;
+  height: 32px;
+  margin-bottom: 10px;
+}
+.fm-card section {
+  margin: 5px 0;
+}
+.fm-status {
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.fm-warn {
+  color: var(--warm);
+}
+.fm-shot {
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+  border-radius: 7px;
+  margin: 14px 0;
+  height: clamp(170px, 31vh, 340px);
+  overflow: hidden;
+}
+.fm-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-height: 0;
+}
+.fm-again button {
+  background: var(--tint);
+  color: var(--accent);
+}
+:root[data-motion="full"] :is(.fm-card, .fm-status, .fm-setup, .fm-empty) {
+  animation: arrive 210ms var(--ease-out) backwards;
+}
+
+.fm-shot {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.home nav .fm button.primary {
+  color: #162510;
+}
+.home nav .fm button[aria-pressed="true"] {
+  color: var(--accent);
+}
+.home nav .fm button.danger {
+  color: var(--warm);
+}
+.home nav .fm .fm-again button {
+  color: var(--accent);
+}
+.home nav .fm .fm-setup .fm-options button {
+  min-width: 80px;
+}
+.fm .fm-setup > p,
+.fm .fm-setup details p {
+  font-size: 14px;
+}
+.fm label:has(input[type="checkbox"]) {
+  font-weight: 400;
+}

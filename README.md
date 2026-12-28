@@ -26,6 +26,12 @@ On Linux install Playwright's system dependencies first with npx playwright inst
 4. Save a baseline in **Compare**. Try **Simulate → rtl**, compare against the baseline, and reset. Visual differences need review.
 5. Press **Inspect**. Open **Reports** for history, portable recipes, issue filing or export. Use Ctrl/Cmd K for commands.
 
+## Fresh Machine
+
+From the home screen, open **Fresh Machine** to compare a clean local browser with Chrome on a disposable GitHub-hosted Linux, Windows or macOS runner. Use **Preview here** without an account. The remote comparison uses your GitHub repository and a matching workflow. Local projects run remotely from their committed source.
+
+[Setup, permissions and limitations](docs/fresh-machine.md)
+
 ## Motion and preview controls
 
 The motion demo shows the app's animations sampled at 30 fps with static browser previews. It illustrates tab changes, panel resizing, focus mode and the bug finder. Live preview speed varies by device.

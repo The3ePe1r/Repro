@@ -100,8 +100,8 @@ async function sample(chromium, config, token, size, hosted, signal) {
     await session.send("Network.setBlockedURLs", {
       urlPatterns: [
         { urlPattern: dest.origin + "/*", block: false },
-        { urlPattern: "http://*/*", block: true },
-        { urlPattern: "https://*/*", block: true },
+        { urlPattern: "http://*:*/*", block: true },
+        { urlPattern: "https://*:*/*", block: true },
       ],
     });
     page.on("pageerror", () => errors++);

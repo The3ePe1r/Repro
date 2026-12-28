@@ -44,6 +44,7 @@ import { Discovery } from "./discovery";
 import { useMotion, TabRail, moveWorkspace, Presence } from "./motion";
 import "./style.css";
 import "./motion.css";
+import { FreshMachine } from "./fresh";
 
 const tabs = [
   "Issues",
@@ -444,6 +445,7 @@ function App() {
                 <Import />
                 {t("Import recipe", "ورود سناریو")}
               </button>
+              <FreshMachine entry={c.url} locked={locked} fa={fa} />
               <button onClick={() => modal("Cloud")}>
                 <Cloud /> BrowserStack
               </button>

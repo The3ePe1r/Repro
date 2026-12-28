@@ -38,6 +38,23 @@ const fs = require("node:fs"),
     await w.emulateMedia({ reducedMotion: "no-preference" });
     await w.locator('html[data-motion="full"]').waitFor();
     await shot("welcome");
+    await click("Fresh Machine");
+    const machine = w.getByRole("dialog", { name: "Fresh Machine" });
+    await machine.getByLabel("Entry page").waitFor();
+    assert.equal(
+      await machine
+        .getByRole("button", { name: "Compare on GitHub" })
+        .isDisabled(),
+      true,
+    );
+    await shot("machine-setup");
+    await click("Preview here");
+    await machine.getByAltText("Local capture").waitFor({ timeout: 90000 });
+    await machine.getByText("70 px", { exact: true }).waitFor();
+    assert.equal(await machine.getByAltText("Remote capture").count(), 0);
+    await shot("machine-local");
+    await click("Back to setup");
+    await click("Close machine");
     await click("Preferences");
     await click("Reduce motion");
     await w.locator('html[data-motion="reduce"]').waitFor();

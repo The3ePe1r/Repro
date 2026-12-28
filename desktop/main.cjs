@@ -31,6 +31,9 @@ const send = (kind, data) => {
   if (win && !win.isDestroyed()) win.webContents.send("update", kind, data);
 };
 const lab = new Lab(send);
+const { Fresh } = require("./fresh.cjs");
+const { workflow } = require("./fresh-workflow.cjs");
+const fresh = new Fresh(send);
 const { Discovery } = require("./discovery.cjs");
 const discovery = new Discovery(send);
 const hash = (v) =>
@@ -158,6 +161,27 @@ async function dispatch(e, cmd, args) {
       return workspace(a.name);
     case "import":
       return importFile();
+    case "fresh-workflow":
+      return save("repro-fresh.yml", workflow(a.raw));
+    case "fresh-start":
+      return fresh.run(a);
+    case "fresh-local":
+      return fresh.preview(a);
+    case "fresh-stop":
+      fresh.stop();
+      return;
+    case "fresh-link":
+      if (
+        !/^[a-z0-9][a-z0-9-]{0,38}\/[a-z0-9_-][a-z0-9_.-]{0,99}$/i.test(
+          a.repo,
+        ) ||
+        !Number.isSafeInteger(a.runId) ||
+        a.runId < 1
+      )
+        throw Error("Invalid workflow link");
+      return shell.openExternal(
+        "https://github.com/" + a.repo + "/actions/runs/" + a.runId,
+      );
     case "discover":
       return discovery.run(lab.slot(id).v.url || lab.cfg.url, a);
     case "discover-stop":
@@ -496,6 +520,7 @@ else {
         quitting = true;
         win.hide();
         discovery.cancel();
+        fresh.stop();
         lab.close().finally(() => {
           db.close();
           app.quit();
