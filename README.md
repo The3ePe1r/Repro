@@ -4,7 +4,7 @@ A local desktop browser lab for finding frontend bugs that depend on the environ
 
 ![Repro showing a layout bug across Chromium, Firefox and WebKit](docs/workspace.jpg)
 
-[Watch the 16-second demo](https://github.com/The3ePe1r/Repro/raw/refs/heads/main/docs/demo.mp4) · [Build status](https://github.com/The3ePe1r/Repro/actions) · [Releases](https://github.com/The3ePe1r/Repro/releases)
+[Watch the motion demo](https://github.com/The3ePe1r/Repro/raw/refs/heads/main/docs/motion.mp4) · [Take the 16-second tour](https://github.com/The3ePe1r/Repro/raw/refs/heads/main/docs/demo.mp4) · [Build status](https://github.com/The3ePe1r/Repro/actions) · [Releases](https://github.com/The3ePe1r/Repro/releases)
 
 **Release candidate.** Windows, macOS and Linux have native build jobs. Check the latest successful jobs before depending on a particular platform. The MIT license covers the project source. Browser binaries and dependencies retain their own licenses.
 
@@ -27,6 +27,8 @@ On Linux install Playwright's system dependencies first with npx playwright inst
 5. Press **Inspect**. Open **Reports** for history, portable recipes, issue filing or export. Use Ctrl/Cmd K for commands.
 
 ## Motion and preview controls
+
+The motion demo shows the app's animations sampled at 30 fps with static browser previews. It illustrates tab changes, panel resizing, focus mode and the bug finder. Live preview speed varies by device.
 
 Use the focus icon to expand a browser. Switching back keeps the other previews in place. Tabs, resizable panels and reordered cards animate from their current positions, even when interrupted. Preview capture speeds up briefly during input, pauses for hidden views and waits for each pending capture before requesting another.
 
