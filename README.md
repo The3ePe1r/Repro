@@ -8,6 +8,8 @@ A local desktop browser lab for finding frontend bugs that depend on the environ
 
 **Release candidate.** Windows, macOS and Linux have native build jobs. Check the latest successful jobs before depending on a particular platform. The MIT license covers the project source. Browser binaries and dependencies retain their own licenses.
 
+The [English and Persian landing page](site/) is a separate React app.
+
 ## Run locally
 
 Use Node.js 24 and npm. No Repro account is required.
