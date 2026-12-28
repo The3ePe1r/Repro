@@ -28,6 +28,8 @@ On Linux install Playwright's system dependencies first with npx playwright inst
 
 ## Find a browser-specific bug
 
+[Watch the bug walkthrough](https://github.com/The3ePe1r/Repro/raw/refs/heads/main/docs/find-bugs.mp4)
+
 Open **Explore demo → Find bugs**. Keep all engines and both locales selected. Set the width range to **374–413** with step **1**, then **Run scan**. The fixture deliberately clips a Persian button in Firefox at 375–412px. The two adjacent widths pass. The footer has a separate overflow across browsers.
 
 ![Inspecting the clipped Persian button in Firefox with the element outline and computed CSS](docs/reproduced.png)

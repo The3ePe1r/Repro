@@ -43,6 +43,7 @@ class Lab {
     this.logs = [];
     this.steps = [];
     this.busy = false;
+    this.frames = new Set();
     this.started = Date.now();
   }
   event(id, kind, detail, extra = {}) {
@@ -317,6 +318,9 @@ class Lab {
     this.busy = true;
     this.stop = this.paused = false;
     try {
+      // A screenshot can restore Chromium's previous mobile viewport on completion.
+      // Drain in-flight previews before changing device metrics.
+      await Promise.allSettled([...this.frames]);
       for (let w = from; w <= to && !this.stop; w += step) {
         while (this.paused && !this.stop) await wait(120);
         if (this.stop) break;
@@ -327,7 +331,20 @@ class Lab {
               requestAnimationFrame(() => requestAnimationFrame(() => done())),
             ),
         );
-        const { width, issues } = await p.evaluate(inspect);
+        let { width, issues } = await p.evaluate(inspect);
+        if (width !== w) {
+          // Give asynchronous mobile resizes time to settle. Always validate the
+          // resulting CSS width, including pages with a fixed viewport meta tag.
+          await p
+            .waitForFunction((expected) => innerWidth === expected, w, {
+              polling: 40,
+              timeout: 1500,
+            })
+            .catch((error) => {
+              if (error.name !== "TimeoutError") throw error;
+            });
+          ({ width, issues } = await p.evaluate(inspect));
+        }
         if (width !== w)
           throw Error(
             "Page reports " +
@@ -346,8 +363,8 @@ class Lab {
         stopped: this.stop,
       };
     } finally {
-      this.busy = false;
       await p.setViewportSize(before).catch(() => {});
+      this.busy = false;
     }
   }
   async simulate(id, data) {
@@ -388,13 +405,20 @@ class Lab {
   }
   async frame(id, full = false) {
     const s = this.slot(id);
-    return s.page.screenshot({
+    if (this.busy) throw Error("Preview paused during scan");
+    const pending = s.page.screenshot({
       type: full ? "png" : "jpeg",
       quality: full ? undefined : 68,
       scale: "css",
       animations: full ? "disabled" : "allow",
       timeout: 5000,
     });
+    this.frames.add(pending);
+    try {
+      return await pending;
+    } finally {
+      this.frames.delete(pending);
+    }
   }
   async click(id, x, y, mirror, kind = "click") {
     const s = this.slot(id),
