@@ -109,3 +109,25 @@
   The spring collection
   <button onclick="throw Error('Demo failure');">Try error</button>
 </footer>
+<!-- A locale-specific regression for the cross-browser finder. -->
+<style>
+  @supports (-moz-appearance: none) {
+    @media (min-width: 375px) and (max-width: 412px) {
+      #read-journal:lang(fa) {
+        width: 96px;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+    }
+  }
+</style>
+<script>
+  document.documentElement.lang = "en";
+  if (navigator.language.startsWith("fa")) {
+    const link = document.querySelector("main button");
+    link.id = "read-journal";
+    link.lang = "fa";
+    link.dir = "rtl";
+    link.textContent = "مطالعهٔ یادداشت‌های این فصل ↓";
+  }
+</script>

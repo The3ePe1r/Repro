@@ -1,6 +1,6 @@
 {
   "name": "repro-desktop",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "private": true,
   "description": "Test and reproduce layout differences across browsers",
   "author": "Repro",
@@ -14,7 +14,7 @@
     "browsers": "playwright install chromium firefox webkit",
     "smoke": "node tests/smoke.cjs",
     "cli": "node desktop/cli.cjs",
-    "integration": "node --test tests/*.integration.cjs",
+    "integration": "node --test --test-concurrency=1 tests/*.integration.cjs",
     "prepareAssets": "node tools/assets.cjs",
     "extensions": "node tools/extension.cjs",
     "postinstall": "node node_modules/electron/install.js",

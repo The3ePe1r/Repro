@@ -12,11 +12,11 @@ const fs = require("node:fs"),
       "--user-data-dir=" + data,
       ...(process.env.REPRO_BINARY ? [] : ["."]),
     ],
-    timeout: 18000,
+    timeout: 60000,
   });
   try {
     const w = await app.firstWindow();
-    w.setDefaultTimeout(18000);
+    w.setDefaultTimeout(60000);
     w.on("pageerror", (e) => console.error(e.message));
     const shot = async (name) => {
       for (let attempt = 0; attempt < 4; attempt++) {
@@ -40,6 +40,24 @@ const fs = require("node:fs"),
     await w.locator(".screen img").nth(2).waitFor();
     await w.getByText("footer#journal", { exact: true }).waitFor();
     await shot("workspace");
+    await click("Find bugs");
+    const finder = w.getByRole("dialog", { name: "Find bugs" });
+    await finder.getByRole("button", { name: "chromium" }).click();
+    await finder.getByRole("button", { name: "webkit" }).click();
+    await finder.getByRole("button", { name: "en-US" }).click();
+    await finder.getByLabel("from").fill("374");
+    await finder.getByLabel("to", { exact: true }).fill("413");
+    await click("Run scan");
+    const group = finder
+      .locator(".hunt-row")
+      .filter({ hasText: "button#read-journal" });
+    await group.getByText(/375–412px/).waitFor();
+    await shot("finder");
+    await group.getByText("Inspect element").click();
+    await finder.getByText("Reproduced", { exact: true }).waitFor();
+    await finder.locator(".proof img").waitFor();
+    await shot("reproduced");
+    await click("Close finder");
     await click("Breakpoints");
     await click("Scan Phone");
     await w.getByText(/360–412px/).waitFor();

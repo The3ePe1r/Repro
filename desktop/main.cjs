@@ -31,6 +31,8 @@ const send = (kind, data) => {
   if (win && !win.isDestroyed()) win.webContents.send("update", kind, data);
 };
 const lab = new Lab(send);
+const { Discovery } = require("./discovery.cjs");
+const discovery = new Discovery(send);
 const hash = (v) =>
   crypto.createHash("sha256").update(JSON.stringify(v)).digest("hex");
 function saved() {
@@ -156,7 +158,17 @@ async function dispatch(e, cmd, args) {
       return workspace(a.name);
     case "import":
       return importFile();
+    case "discover":
+      return discovery.run(lab.slot(id).v.url || lab.cfg.url, a);
+    case "discover-stop":
+      discovery.cancel();
+      return;
+    case "discover-replay":
+      return discovery.replay(a.finding, a.width, a.inspect);
+    case "discover-test":
+      return save("repro-regression.cjs", discovery.test(a.finding));
     case "open": {
+      discovery.reset();
       opening = true;
       try {
         const cfg = recipe.parse(a.cfg);
@@ -179,6 +191,7 @@ async function dispatch(e, cmd, args) {
       }
     }
     case "home":
+      discovery.reset();
       await lab.close();
       return saved();
     case "save": {
@@ -482,6 +495,7 @@ else {
         e.preventDefault();
         quitting = true;
         win.hide();
+        discovery.cancel();
         lab.close().finally(() => {
           db.close();
           app.quit();

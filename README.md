@@ -26,6 +26,20 @@ On Linux install Playwright's system dependencies first with npx playwright inst
 4. Save a baseline in **Compare**. Try **Simulate → rtl**, compare against the baseline, and reset. Visual differences need review.
 5. Press **Inspect**. Open **Reports** for history, portable recipes, issue filing or export. Use Ctrl/Cmd K for commands.
 
+## Find a browser-specific bug
+
+Open **Explore demo → Find bugs**. Keep all engines and both locales selected. Set the width range to **374–413** with step **1**, then **Run scan**. The fixture deliberately clips a Persian button in Firefox at 375–412px. The two adjacent widths pass. The footer has a separate overflow across browsers.
+
+![Inspecting the clipped Persian button in Firefox with the element outline and computed CSS](docs/reproduced.png)
+
+- **Reproduce bug** loads a fresh page at a sampled width. A new load can differ from resizing a running page.
+- **Inspect element** highlights the suspect and shows computed CSS next to a screenshot.
+- **Generate test** saves a standalone Playwright check. In a project with Playwright and the selected engine installed, run `node repro-regression.cjs`. Exit 0 means the sampled check passed, 1 indicates a regression, and 2 indicates an incomplete run such as a missing selector. If the URL had a query or fragment, set `REPRO_URL` at runtime. Review paths and selectors before sharing. Demo checks embed the demo fixture.
+
+The finder opens the selected view's entry URL in clean sessions with a fixed 844px height, reduced motion and UTC. It blocks service workers and requests other than GET, HEAD and OPTIONS. Use only trusted pages you have permission to test. Pages that require a login, POST requests or navigation to another origin may render differently. The locale influences browser preferences. The report includes the actual DOM language and text direction. It cannot translate a page or reproduce physical devices.
+
+Up to 600 widths per browser and locale are measured. Profile counts refer to matching selectors at the first affected width and exclude missing measurements. A step larger than 1 leaves gaps. Dynamic content, clipping by design, shadow roots and embedded frames need manual review.
+
 ## Automation
 
     npm test
@@ -43,6 +57,6 @@ The smoke test writes real screenshots to release/. The demo command requires FF
 
 ## Publishing
 
-The release workflow verifies the test suite, packages the native application, runs the packaged smoke test, and publishes tag builds only after all three jobs pass. The scripts use unsigned builds.
+The release workflow verifies the test suite, packages the native application, runs the packaged smoke test, and publishes tag builds only after all three jobs pass. The scripts use unsigned builds. Tagged builds target x64. For a separate native Apple Silicon build, enable the Apple Silicon option in the manual workflow on main.
 
 See [architecture and privacy](docs/architecture.md) and [verification guide](docs/verification.md).

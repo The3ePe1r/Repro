@@ -40,6 +40,7 @@ import {
 } from "./types";
 import { Settings, Preview } from "./views";
 import { Tools, Recorder, Compare, Rules, Connections } from "./panels";
+import { Discovery } from "./discovery";
 import "./style.css";
 
 const tabs = [
@@ -120,6 +121,8 @@ function App() {
     [summary, details] = useState<Report>(),
     [previous, remember] = useState<Issue[]>([]),
     [status, mark] = useState<Record<string, string>>({});
+  const [finding, setFinding] = useState(false);
+  const [epoch, nextEpoch] = useState(0);
   const form = useRef<HTMLInputElement>(null);
   const fa = lang === "fa",
     t = (en: string, ir: string) => (fa ? ir : en);
@@ -140,6 +143,7 @@ function App() {
         say(String(e.reason).slice(0, 240)),
       note = (e: Event) => say((e as CustomEvent).detail);
     const key = (e: KeyboardEvent) => {
+      if (document.querySelector("dialog[open]")) return;
       if (e.key === "Escape") {
         modal("");
         focusOn(false);
@@ -223,6 +227,7 @@ function App() {
       });
       config({ ...next, url });
       setViews(loaded);
+      nextEpoch((n) => n + 1);
       sort(loaded.map((x) => x.id));
       choose(loaded.find((x) => x.ready)?.id || 0);
       focusOn(false);
@@ -519,6 +524,14 @@ function App() {
               <Save />
             </button>
             {btnSettings}
+            <Discovery
+              key={`${epoch}-${id}`}
+              id={id}
+              locked={locked || !active.ready}
+              fa={fa}
+              name={active.name}
+              onBusy={setFinding}
+            />
             <button className="primary" disabled={locked} onClick={review}>
               <ScanLine />
               {t("Inspect", "بررسی")}
@@ -551,7 +564,7 @@ function App() {
                   swap={(x) =>
                     sort(order.map((k) => (k === x ? n : k === n ? x : k)))
                   }
-                  busy={locked}
+                  busy={locked || finding}
                 />
               ),
             )}
