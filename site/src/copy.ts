@@ -1,5 +1,5 @@
 export const repo = "https://github.com/The3ePe1r/Repro";
-export const version = "1.0.0-rc.5";
+export const version = "1.0.0-rc.6";
 export const release = repo + "/releases/tag/v" + version;
 export const files = [
   { name: "Windows", kind: "EXE", suffix: "win-x64.exe" },
