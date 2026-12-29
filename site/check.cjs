@@ -59,6 +59,15 @@ async function check() {
         return img?.src.includes("sandbox") && img.naturalWidth > 0;
       });
       await page.keyboard.press("Escape");
+      await page.locator(".option button").nth(3).click();
+      const studioGuide = lang === "en" ? "studio.md" : "studio-fa.md";
+      await page.waitForSelector(`.option.selected a[href$="/docs/${studioGuide}"]`);
+      await page.click(".stage");
+      await page.waitForFunction(() => {
+        const img = document.querySelector("dialog[open] img");
+        return img?.src.includes("studio") && img.naturalWidth > 0;
+      });
+      await page.keyboard.press("Escape");
       await page.locator(".option button").last().click();
       await page.click(".stage");
       await page.waitForFunction(

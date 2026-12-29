@@ -1,5 +1,5 @@
 export const repo = "https://github.com/The3ePe1r/Repro";
-export const version = "1.0.0-rc.7";
+export const version = "1.0.0-rc.8";
 export const release = repo + "/releases/tag/v" + version;
 export const files = [
   { name: "Windows", kind: "EXE", suffix: "win-x64.exe" },
@@ -53,6 +53,10 @@ export const copy = {
         "Find the rule clipping a label, change its width and see all three browsers update. Review the Git patch before touching your code.",
       ],
       [
+        "Repro Studio",
+        "Overlay two browsers at the same width, inspect grid and flex spacing, or step through a recording to see when a layout first broke.",
+      ],
+      [
         "Fresh Machine",
         "Compare a clean local session with Chrome on a temporary GitHub runner. Here, the very same headline fits on one line on Windows and wraps on Linux.",
       ],
@@ -61,6 +65,7 @@ export const copy = {
       "Repro workspace showing a phone, tablet and desktop side by side.",
       "Firefox highlights clipped Persian text in a 375px viewport.",
       "Fix Sandbox shows Firefox clipping drop to zero after changing a button’s width to auto.",
+      "Layout X-Ray highlights the flex header and its spacing in Chromium and Firefox.",
       "Local Linux and remote Windows captures show different line breaks.",
     ],
     expand: "Enlarge screenshot",
@@ -116,6 +121,8 @@ export const copy = {
     source: "Source code",
     back: "Back to top",
     video: "Repro demo",
+    studioDoc: "studio.md",
+    studioGuide: "Explore all eight Studio tools",
     fixDoc: "fixes.md",
     fixGuide: "CSS Detective and Fix Sandbox",
     details: "Fresh Machine setup",
@@ -154,6 +161,10 @@ export const copy = {
         "ببین کدوم قانون CSS متن دکمه رو بریده. عرضش رو تغییر بده و نتیجه رو توی سه مرورگر ببین. قبل از دست زدن به کدت، پچ گیت رو بررسی کن.",
       ],
       [
+        "استودیوی ریپرو",
+        "تصویر دو مرورگر رو در یک عرض روی هم بنداز، فاصله‌های گرید و فلکس رو ببین یا فریم‌های ضبط‌شده رو عقب ببر تا بفهمی چیدمان کجا به هم ریخته.",
+      ],
+      [
         "فِرِش ماشین",
         "سایتت رو توی مرورگر خودت و روی یه سیستم جدا در گیت‌هاب مقایسه کن. توی این نمونه، همون تیتر روی ویندوز یک خطه و روی لینوکس دو خط.",
       ],
@@ -162,6 +173,7 @@ export const copy = {
       "مقایسهٔ نمای موبایل، تبلت و دسکتاپ در ریپرو",
       "متن فارسی بریده‌شده روی دکمه در عرض ۳۷۵ پیکسل فایرفاکس",
       "رفع بریدگی متن دکمه در فایرفاکس با تغییر عرض به auto در Fix Sandbox",
+      "نمایش فاصله‌های هدر فلکس و مقایسهٔ موقعیتش در کرومیوم و فایرفاکس",
       "تفاوت شکست خط تیتر در لینوکس و ویندوز",
     ],
     expand: "بزرگ‌نمایی تصویر",
@@ -217,6 +229,8 @@ export const copy = {
     source: "کد منبع",
     back: "بازگشت به بالا",
     video: "دموی ریپرو",
+    studioDoc: "studio-fa.md",
+    studioGuide: "راهنمای هشت ابزار استودیو",
     fixDoc: "fixes-fa.md",
     fixGuide: "راهنمای بررسی و اصلاح CSS",
     details: "راهنمای فِرِش ماشین",
