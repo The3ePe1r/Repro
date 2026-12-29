@@ -1,5 +1,5 @@
 export const repo = "https://github.com/The3ePe1r/Repro";
-export const version = "1.0.0-rc.6";
+export const version = "1.0.0-rc.7";
 export const release = repo + "/releases/tag/v" + version;
 export const files = [
   { name: "Windows", kind: "EXE", suffix: "win-x64.exe" },
@@ -49,6 +49,10 @@ export const copy = {
         "Scan a range of widths and languages. Repro groups failures by element, shows its computed CSS and exports a Playwright test.",
       ],
       [
+        "Test a CSS fix",
+        "Find the rule clipping a label, change its width and see all three browsers update. Review the Git patch before touching your code.",
+      ],
+      [
         "Fresh Machine",
         "Compare a clean local session with Chrome on a temporary GitHub runner. Here, the very same headline fits on one line on Windows and wraps on Linux.",
       ],
@@ -56,6 +60,7 @@ export const copy = {
     pictures: [
       "Repro workspace showing a phone, tablet and desktop side by side.",
       "Firefox highlights clipped Persian text in a 375px viewport.",
+      "Fix Sandbox shows Firefox clipping drop to zero after changing a button’s width to auto.",
       "Local Linux and remote Windows captures show different line breaks.",
     ],
     expand: "Enlarge screenshot",
@@ -88,8 +93,12 @@ export const copy = {
         "Local testing needs no Repro account or source upload. Use only sites you’re allowed to test. For a localhost comparison on GitHub, the remote machine starts the committed version of your project.",
       ],
       [
-        "Is it the same as testing on a real phone?",
-        "A mobile viewport changes the browser’s dimensions. Fresh Machine uses a separate desktop OS. Neither reproduces the hardware of a specific phone.",
+        "Can I catch the same bug after a push?",
+        "Save Regression Radar for a finding and commit the workflow to your trusted project. GitHub Actions checks new commits. Give Bug Bisect a passing and a failing revision to narrow down when the bug appeared.",
+      ],
+      [
+        "Can I test on my phone?",
+        "Android USB is experimental. It uses ADB to capture one page on your authorized Android device. It restarts Chrome and may use existing cookies. Desktop previews simulate screen sizes. iOS devices aren’t supported.",
       ],
       [
         "What does Fresh Machine send to GitHub?",
@@ -107,6 +116,8 @@ export const copy = {
     source: "Source code",
     back: "Back to top",
     video: "Repro demo",
+    fixDoc: "fixes.md",
+    fixGuide: "CSS Detective and Fix Sandbox",
     details: "Fresh Machine setup",
   },
   fa: {
@@ -139,6 +150,10 @@ export const copy = {
         "چند عرض صفحه و زبان رو با هم بررسی کن. ریپرو خطاهای هر عنصر رو گروه‌بندی می‌کنه، CSS رو نشون می‌ده و تست Playwright می‌سازه.",
       ],
       [
+        "امتحان تغییر CSS",
+        "ببین کدوم قانون CSS متن دکمه رو بریده. عرضش رو تغییر بده و نتیجه رو توی سه مرورگر ببین. قبل از دست زدن به کدت، پچ گیت رو بررسی کن.",
+      ],
+      [
         "فِرِش ماشین",
         "سایتت رو توی مرورگر خودت و روی یه سیستم جدا در گیت‌هاب مقایسه کن. توی این نمونه، همون تیتر روی ویندوز یک خطه و روی لینوکس دو خط.",
       ],
@@ -146,6 +161,7 @@ export const copy = {
     pictures: [
       "مقایسهٔ نمای موبایل، تبلت و دسکتاپ در ریپرو",
       "متن فارسی بریده‌شده روی دکمه در عرض ۳۷۵ پیکسل فایرفاکس",
+      "رفع بریدگی متن دکمه در فایرفاکس با تغییر عرض به auto در Fix Sandbox",
       "تفاوت شکست خط تیتر در لینوکس و ویندوز",
     ],
     expand: "بزرگ‌نمایی تصویر",
@@ -178,8 +194,12 @@ export const copy = {
         "برای تست روی دستگاه خودت به حساب ریپرو یا آپلود سورس نیاز نداری. فقط سایت‌هایی رو تست کن که اجازه داری. برای مقایسهٔ لوکال با گیت‌هاب، سیستم دوم نسخه‌ای رو اجرا می‌کنه که توی مخزن ثبت کردی.",
       ],
       [
-        "این تست با گوشی واقعی یکیه؟",
-        "نمای موبایل ابعاد مرورگر رو تغییر می‌ده. فِرِش ماشین هم یه سیستم‌عامل دسکتاپ جدا اجرا می‌کنه. هیچ‌کدوم سخت‌افزار یه گوشی خاص رو بازسازی نمی‌کنن.",
+        "اگه باگ دوباره برگرده، چطور متوجه بشم؟",
+        "برای باگی که پیدا کردی فایل Regression Radar رو ذخیره و توی مخزن مورداعتمادت کامیت کن. گیت‌هاب کامیت‌های جدید رو بررسی می‌کنه. با دادن یه کامیت سالم و یه کامیت خراب به Bug Bisect می‌تونی پیدا کنی مشکل از کجا شروع شده.",
+      ],
+      [
+        "می‌تونم روی گوشی واقعی هم تست کنم؟",
+        "نمای موبایل روی دسکتاپ فقط اندازهٔ صفحه رو شبیه‌سازی می‌کنه. با قابلیت آزمایشی اتصال اندروید و ADB می‌تونی یه صفحه رو روی گوشی خودت ثبت کنی. کروم با تأییدت دوباره اجرا می‌شه و ممکنه از کوکی‌های قبلی استفاده کنه. فعلاً از iOS پشتیبانی نمی‌شه.",
       ],
       [
         "فِرِش ماشین چه اطلاعاتی به گیت‌هاب می‌فرسته؟",
@@ -197,6 +217,8 @@ export const copy = {
     source: "کد منبع",
     back: "بازگشت به بالا",
     video: "دموی ریپرو",
+    fixDoc: "fixes-fa.md",
+    fixGuide: "راهنمای بررسی و اصلاح CSS",
     details: "راهنمای فِرِش ماشین",
   },
 };

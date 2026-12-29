@@ -21,6 +21,7 @@ import {
   X,
   Check,
   ScanSearch,
+  FlaskConical,
   Layers,
   PanelsTopLeft,
 } from "lucide-react";
@@ -36,6 +37,7 @@ import machine from "./machine.png?w=1300&quality=89&format=webp";
 import compact from "./machine.png?w=740&quality=86&format=webp";
 import workspace from "../../docs/workspace.jpg";
 import finding from "../../docs/reproduced.png";
+import sandbox from "../../docs/sandbox.png";
 import fresh from "../../docs/fresh-machine.png";
 import demo from "../../docs/find-bugs.mp4";
 import tour from "../../docs/product-demo.mp4";
@@ -45,8 +47,8 @@ import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./base.css";
 
 const easing = [0.2, 0.75, 0.2, 1] as const;
-const shots = [workspace, finding, fresh];
-const icons = [PanelsTopLeft, ScanSearch, Layers];
+const shots = [workspace, finding, sandbox, fresh];
+const icons = [PanelsTopLeft, ScanSearch, FlaskConical, Layers];
 const platforms = [FaWindows, FaApple, FaLinux, FaLinux];
 const logos = [
   [FaWindows, "Windows"],
@@ -433,6 +435,11 @@ function Features({ t, expand }: { t: Words; expand: (i: number) => void }) {
                     >
                       <p>{body}</p>
                       {k === 2 && (
+                        <a href={repo + "/blob/main/docs/" + t.fixDoc}>
+                          {t.fixGuide} <ArrowUpRight size={15} />
+                        </a>
+                      )}
+                      {k === 3 && (
                         <a href={repo + "/blob/main/docs/fresh-machine.md"}>
                           {t.details} <ArrowUpRight size={15} />
                         </a>

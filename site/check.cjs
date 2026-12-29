@@ -50,6 +50,15 @@ async function check() {
       await page.keyboard.press("Escape");
       await page.waitForSelector(".flyout", { state: "detached" });
       await page.setViewportSize({ width: 1280, height: 840 });
+      await page.locator(".option button").nth(2).click();
+      const guide = lang === "en" ? "fixes.md" : "fixes-fa.md";
+      await page.waitForSelector(`.option.selected a[href$="/docs/${guide}"]`);
+      await page.click(".stage");
+      await page.waitForFunction(() => {
+        const img = document.querySelector("dialog[open] img");
+        return img?.src.includes("sandbox") && img.naturalWidth > 0;
+      });
+      await page.keyboard.press("Escape");
       await page.locator(".option button").last().click();
       await page.click(".stage");
       await page.waitForFunction(
