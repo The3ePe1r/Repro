@@ -41,6 +41,7 @@ import {
 import { Settings, Preview } from "./views";
 import { Tools, Recorder, Compare, Rules, Connections } from "./panels";
 import { Discovery } from "./discovery";
+import { Studio } from "./studio";
 import { useMotion, TabRail, moveWorkspace, Presence } from "./motion";
 import "./style.css";
 import "./motion.css";
@@ -535,6 +536,14 @@ function App() {
               <Save />
             </button>
             {btnSettings}
+            <Studio
+              key={epoch}
+              active={active}
+              fa={fa}
+              onOpen={setFinding}
+              locked={locked || !active.ready}
+              selector={selector}
+            />
             <Discovery
               key={`${epoch}-${id}`}
               id={id}

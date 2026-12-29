@@ -1,0 +1,357 @@
+.st-launch {
+  border-color: var(--edge);
+  color: var(--accent);
+}
+.studio {
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  width: min(1250px, 96vw);
+  height: min(880px, 92vh);
+  padding: 0;
+  border-radius: 18px;
+  box-shadow: 0 30px 110px #0007;
+  overflow: hidden;
+  font-size: 14px;
+}
+.studio::backdrop {
+  background: #05080cc9;
+}
+.st-top,
+.st-launch,
+.st-rail button,
+.st-body h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.st-top {
+  height: 58px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--edge);
+}
+.st-top strong {
+  font-size: 16px;
+}
+.st-top > svg,
+.st-body h2 svg {
+  color: var(--accent);
+  width: 21px;
+  height: 21px;
+}
+.st-main {
+  height: calc(100% - 58px);
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+}
+.st-rail {
+  padding: 2px 12px 12px;
+  background: var(--bg);
+  border-inline-end: 1px solid var(--edge);
+  overflow: auto;
+}
+.st-rail button {
+  width: 100%;
+  justify-content: flex-start;
+  font-size: 13px;
+  padding: 11px 10px;
+  margin-block: 2px;
+}
+.st-rail small {
+  display: block;
+  padding-inline: 10px;
+  margin: 24px 0 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+.st-rail i,
+.st-launch i,
+.st-box i {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: #ff715f;
+  border-radius: 50%;
+}
+.st-box i {
+  margin-right: 6px;
+}
+.st-body {
+  padding: 22px 25px 32px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.st-body h2 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+.st-body p {
+  margin: 7px 0 13px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.st-body [role="alert"],
+.st-finding b {
+  color: var(--warm);
+}
+.st-body input:not([type="range"]) {
+  min-width: 120px;
+  flex: 1;
+}
+.st-body input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent);
+  padding: 0;
+  cursor: pointer;
+}
+.st-controls,
+.st-blend {
+  margin: 14px 0;
+  padding: 9px;
+  background: var(--bg);
+  border-radius: 12px;
+  gap: 10px;
+}
+.st-controls {
+  padding-inline-start: 15px;
+}
+.st-controls select,
+.st-controls input {
+  background: var(--surface);
+}
+.st-body b,
+.st-metrics b {
+  color: var(--accent);
+  font-weight: 600;
+}
+.st-blank,
+.st-canvas {
+  background:
+    radial-gradient(var(--dots) 1px, transparent 1px) center/14px 14px,
+    var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+.st-blank {
+  min-height: clamp(225px, 45vh, 460px);
+  text-align: center;
+  gap: 13px;
+  padding: 24px;
+}
+.st-blank > svg {
+  background: var(--tint);
+  color: var(--accent);
+  padding: 13px;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+}
+.st-blank > div:not(.spinner) {
+  color: var(--dim);
+  max-width: 44ch;
+  line-height: 1.8;
+}
+.st-split,
+.st-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(260px, 31%, 350px);
+  gap: 18px;
+  margin-top: 13px;
+}
+.st-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.st-pair .st-canvas {
+  margin-top: 7px;
+}
+.st-canvas {
+  padding: 12px;
+  min-height: 280px;
+}
+.st-canvas img,
+.st-map {
+  max-height: clamp(300px, 54vh, 630px);
+  max-width: 100%;
+  display: block;
+}
+.st-canvas .st-map {
+  width: 100%;
+  height: auto;
+  direction: ltr;
+  flex: 1;
+  min-height: 310px;
+}
+.st-map rect[fill],
+.st-map g:first-of-type rect {
+  cursor: crosshair;
+}
+.st-map g:first-of-type rect:hover {
+  fill: #56bfee24;
+  stroke: #2498dd;
+  stroke-width: 1.4;
+}
+.st-info input {
+  width: 100%;
+  padding: 8px 10px;
+}
+.st-nodes {
+  background: var(--bg);
+  max-height: 190px;
+  overflow: auto;
+  margin: 10px 0;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 5px;
+  scrollbar-gutter: stable;
+}
+.st-nodes button {
+  width: 100%;
+  justify-content: space-between;
+  font-size: 12px;
+  gap: 8px;
+  padding: 7px;
+  text-align: left;
+}
+.st-nodes code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+}
+.st-box {
+  background: var(--soft);
+  font-size: 12px;
+  line-height: 1.85;
+  padding: 12px;
+  border-radius: 12px;
+  font-family: ui-monospace, monospace;
+}
+.st-overlay {
+  position: relative;
+  max-width: 100%;
+}
+.st-overlay img + img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.st-overlay div {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #acfa53;
+  box-shadow: 0 0 0 1px #1e291f94;
+}
+.st-body details,
+.st-finding {
+  margin-top: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--edge);
+  padding: 12px;
+  background: var(--bg);
+  font-size: 13px;
+}
+.st-body summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+.st-delta,
+.st-metrics > div {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 16px 1.2fr;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--edge);
+  padding: 9px 0;
+}
+.st-delta {
+  margin-top: 7px;
+}
+.st-delta > *,
+.st-metrics > div > * {
+  min-width: 0;
+}
+.st-metrics > div {
+  grid-template-columns: 1.1fr 1fr 1fr 1fr;
+  font-variant-numeric: tabular-nums;
+}
+.st-metrics > div:first-child {
+  border: none;
+}
+.st-metrics small {
+  font-size: 11px;
+}
+.st-bar {
+  background: var(--accent);
+  height: 3px;
+  border-radius: 5px;
+  margin-top: 5px;
+  transform-origin: left;
+}
+.st-metrics > div > div:nth-child(3) .st-bar {
+  background: #fd9257;
+}
+.st-metrics > div > div:nth-child(4) .st-bar {
+  background: #549af6;
+}
+@media (max-width: 1200px) {
+  .st-main {
+    grid-template-columns: 178px minmax(0, 1fr);
+  }
+  .st-body {
+    padding: 15px;
+  }
+  .workspace > header > button {
+    padding-inline: 8px;
+  }
+  .st-split {
+    gap: 12px;
+  }
+  .st-nodes {
+    max-height: 140px;
+  }
+  .st-rail {
+    padding-inline: 7px;
+  }
+}
+@keyframes st-show {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes st-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduce"]) :is(.studio[open], .st-pane, .st-result) {
+    animation: st-show 0.24s var(--ease-out);
+  }
+  :root:not([data-motion="reduce"]) .st-bar {
+    animation: st-grow 0.45s var(--ease-out);
+  }
+  :root:not([data-motion="reduce"]) .st-map rect {
+    transition: fill 0.15s;
+  }
+}

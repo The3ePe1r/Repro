@@ -187,6 +187,27 @@ async function dispatch(e, cmd, args) {
       return shell.openExternal(
         "https://github.com/" + a.repo + "/actions/runs/" + a.runId,
       );
+    case "studio-run":
+      return lab.studio.run(a);
+    case "studio-cancel":
+      return lab.studio.cancel();
+    case "studio-tape":
+      await lab.studio.queue;
+      return lab.studio.info();
+    case "studio-start":
+      if (a.consent !== true || !Number.isInteger(id))
+        throw Error("Confirm recording first");
+      await lab.studio.start(id);
+      return lab.studio.info();
+    case "studio-stop":
+      await lab.studio.queue;
+      lab.studio.record = null;
+      return lab.studio.info();
+    case "studio-clear":
+      lab.studio.clear();
+      return lab.studio.info();
+    case "studio-frame":
+      return lab.studio.tape.find((f) => f.seq === a.seq)?.image;
     case "bridge-list":
       return bridge.list();
     case "bridge-close":
@@ -321,6 +342,7 @@ async function dispatch(e, cmd, args) {
         });
       await s.page.setViewportSize({ width: v.width, height: v.height });
       Object.assign(s.v, v);
+      await lab.studio.capture(id, "resize");
       await lab.check(id, false);
       return lab.state();
     }
@@ -390,6 +412,7 @@ async function dispatch(e, cmd, args) {
         ].includes(a.key)
       )
         await p.keyboard.press(a.key);
+      await lab.studio.capture(id, "key");
       return;
     }
     case "wheel": {

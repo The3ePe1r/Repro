@@ -1,3 +1,4 @@
+const { Studio } = require("./studio.cjs");
 const pw = require("playwright");
 const { PNG } = require("pngjs");
 const fs = require("node:fs"),
@@ -38,6 +39,7 @@ const safeURL = (url) =>
 class Lab {
   constructor(emit = () => {}) {
     this.emit = emit;
+    this.studio = new Studio(this);
     this.slots = [];
     this.pool = new Map();
     this.logs = [];
@@ -54,11 +56,13 @@ class Lab {
       ms: Date.now() - this.started,
       ...extra,
     };
+    this.studio.observe(row);
     this.logs.unshift(row);
     this.logs.length = Math.min(500, this.logs.length);
     this.emit("log", row);
   }
   async close() {
+    this.studio.reset();
     this.stop = true;
     const pool = Array.from(this.pool.values());
     this.pool.clear();
@@ -70,6 +74,7 @@ class Lab {
     for (const v of cfg.views) site(v.url || cfg.url);
     await this.close();
     this.cfg = cfg;
+    this.remote = !!remote;
     this.started = Date.now();
     this.logs = [];
     this.steps = cfg.steps;
@@ -426,6 +431,7 @@ class Lab {
       hit = await p.evaluate(hitTest, { x, y });
     if (hit?.blocked || !hit || kind === "direct") {
       await p.mouse.click(x, y);
+      await this.studio.capture(id, "click");
       if (this.record || mirror)
         this.event(
           id,
@@ -506,6 +512,7 @@ class Lab {
           }
         }),
       );
+    await this.studio.capture(mirror ? (this.studio.record ?? id) : id, a.type);
     return this.steps;
   }
   async replay(id, steps) {
@@ -516,6 +523,7 @@ class Lab {
         if (this.stop) break;
         try {
           await this.perform(s, schema.step.parse(item), true);
+          await this.studio.capture(id, item.type);
         } catch (e) {
           this.event(id, "Step failed", "Step " + (i + 1) + " · " + e.message);
           return {

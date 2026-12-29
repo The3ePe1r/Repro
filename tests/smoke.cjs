@@ -84,6 +84,29 @@ const fs = require("node:fs"),
     await w.locator(".screen img").nth(2).waitFor();
     await w.getByText("footer#journal", { exact: true }).waitFor();
     await shot("workspace");
+    await click("Studio");
+    const studio = w.getByRole("dialog", { name: "Repro Studio" });
+    await click("Compare browsers");
+    await studio.locator(".st-map").waitFor();
+    await shot("studio");
+    await click("Ghost Overlay");
+    await click("Split");
+    assert.equal(await studio.locator(".st-overlay img").count(), 2);
+    await click("DOM Diff");
+    await studio
+      .getByPlaceholder("Filter by selector, status or property")
+      .waitFor();
+    await click("Time Travel");
+    await click("Start capture");
+    await studio.waitFor({ state: "hidden" });
+    await w.locator(".screen img").first().click();
+    await click("Studio");
+    await click("Stop capture");
+    await studio.locator(".st-nodes button").nth(1).waitFor();
+    await click("Previous frame");
+    await studio.getByAltText("Frame 0", { exact: true }).waitFor();
+    await click("Clear frames");
+    await click("Close Studio");
     await w.locator('button[title="Focus view"]').first().click();
     assert.equal(await w.locator(".stage article:visible").count(), 1);
     assert.equal(await w.locator(".stage article img").count(), 3);
