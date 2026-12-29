@@ -27,6 +27,10 @@ async function preview() {
     copy = document.querySelector("#copy"),
     profile = document.querySelector("#profile");
   document.querySelector("#address").textContent = plain;
+  if (plain.length > 2048) {
+    profile.textContent = "Page path exceeds the desktop limit.";
+    return;
+  }
   open.href = "repro://open?url=" + encodeURIComponent(plain);
   open.hidden = false;
   try {
@@ -43,21 +47,27 @@ async function preview() {
       c.height > 2400 ||
       c.dpr < 1 ||
       c.dpr > 3 ||
-      plain.length > 2048
+      c.overflow > 100000
     )
       throw Error();
     profile.textContent = [
-      c.engine,
-      c.width + " × " + c.height,
-      "DPR " + c.dpr,
-      c.locale,
-      c.timezone,
-      c.theme,
-      c.touch ? "touch" : "mouse",
-      c.reduced ? "reduced motion" : "normal motion",
-      "scroll " + Math.round(c.scroll * 100) + "%",
-      "overflow " + c.overflow + "px",
-    ].join(" · ");
+      [
+        c.engine === "firefox" ? "Firefox" : "Chromium",
+        c.width + " × " + c.height,
+        "DPR " + c.dpr,
+      ],
+      [c.locale, c.timezone, c.theme],
+      [
+        c.touch ? "Touch" : "Mouse",
+        c.reduced ? "reduced motion" : "normal motion",
+      ],
+      [
+        "Scroll " + Math.round(c.scroll * 100) + "%",
+        "overflow " + c.overflow + "px",
+      ],
+    ]
+      .map((row) => row.join(" · "))
+      .join("\n");
     open.href = "repro://capture?data=" + encodeURIComponent(raw);
     copy.hidden = false;
     copy.onclick = async () => {

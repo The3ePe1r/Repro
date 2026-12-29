@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="280" viewBox="0 0 440 280">
+  <rect width="440" height="280" fill="#101316"/>
+  <g fill="none" stroke="#293038" stroke-width="1">
+    <path d="M0 37h440M0 243h440M32 0v280M408 0v280"/>
+    <rect x="262" y="66" width="118" height="148" rx="12"/>
+    <rect x="280" y="84" width="82" height="112" rx="9"/>
+  </g>
+  <g transform="translate(236 55) scale(5.3)" fill="none" stroke="#bcf77f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 19V5H19L27 13V27H13ZM5 5L13 13H27M13 13V27M5 19H19V5"/>
+  </g>
+  <g font-family="DejaVu Sans" font-weight="bold">
+    <text x="52" y="112" font-size="44" fill="#f7f9fb">Repro</text>
+    <text x="53" y="154" font-size="26" fill="#bcf77f">Bug Capture</text>
+    <text x="54" y="190" font-size="12" fill="#b5bfc8">ALT  +  SHIFT  +  U</text>
+  </g>
+</svg>

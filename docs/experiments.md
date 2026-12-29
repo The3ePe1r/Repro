@@ -1,10 +1,12 @@
 # Debug tools on main
 
+[Extension privacy policy](stores/privacy.md) · [Store information](stores/listing.md)
+
 Use the desktop app and extension built from the same checkout. RC.8 installers predate these tools. After the [source setup](../README.md#build-from-source), run `npm run extensions`. Extract the matching ZIP in `release/`. In Chrome, enable Developer mode under Extensions and choose **Load unpacked**. In Firefox, open **about:debugging → This Firefox → Load Temporary Add-on** and pick the extracted manifest.
 
 ## Bug Capture
 
-Open the extension on a page you can test. Check the displayed path for private data. **Copy capture** and paste the JSON into **Bug Capture** on the Repro start screen. Choose **Review → Recreate view**. **Open in Repro** sends the same profile to a compatible installed desktop handler for review. If the profile is unavailable, the link sends only the address.
+Click the extension icon or press **Alt+Shift+U** on a page you can test. Check the displayed path for private data. **Copy capture** and paste the JSON into **Bug Capture** on the Repro start screen. Choose **Review → Recreate view**. **Open in Repro** sends the same profile to a compatible installed desktop handler for review. If the profile is unavailable, the link sends only the address.
 
 Repro uses its own engine build, viewport, pixel ratio, locale, timezone, theme, touch and motion settings. It restores relative scroll and reports the original horizontal overflow. The profile includes the origin and path. It omits queries, fragments, cookies, form data and login state. A URL path can still contain identifiers. The actual device, operating system and interaction history are not captured.
 

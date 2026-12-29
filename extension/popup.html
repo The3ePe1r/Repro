@@ -2,62 +2,101 @@
 <html lang="en">
   <meta charset="utf-8" /><title>Repro · Bug Capture</title>
   <style>
-    body {
-      width: 304px;
-      margin: 0;
-      padding: 20px;
-      color: #edf0f3;
+    :root {
+      color-scheme: dark;
       background: #121518;
-      font: 14px/1.5 system-ui;
+      color: #edf0f3;
+    }
+    body {
+      width: 322px;
+      margin: 0;
+      padding: 18px;
+      font: 14px/1.48 system-ui;
     }
     h1 {
-      font-size: 18px;
-      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 17px;
+      letter-spacing: -0.35px;
+      margin: 0 0 16px;
+    }
+    h1 span {
+      color: #bcf77f;
+      font-weight: 500;
     }
     p {
       overflow-wrap: anywhere;
+      margin: 8px 0;
       color: #bbc3c9;
+    }
+    #address {
+      font: 13px/1.5 monospace;
+      max-height: 88px;
+      overflow: auto;
+      border-radius: 9px;
+      background: #20252a;
+      padding: 10px 12px;
+      color: white;
+    }
+    #profile {
+      margin: 14px 0 16px;
+      white-space: pre-line;
+      line-height: 1.8;
+      font-variant-numeric: tabular-nums;
     }
     a,
     button {
+      box-sizing: border-box;
       display: block;
       font: inherit;
       font-weight: 600;
       text-align: center;
       border-radius: 10px;
-      padding: 10px;
+      padding: 11px;
       color: #142010;
       background: #bcf77f;
       text-decoration: none;
       border: 0;
       cursor: pointer;
-    }
-    button {
       width: 100%;
-      background: #252a32;
+      margin: 8px 0;
+    }
+    a {
+      background: #262d33;
       color: white;
-      margin-top: 8px;
+    }
+    a:hover,
+    button:hover {
+      filter: brightness(1.14);
     }
     small {
       display: block;
-      margin-top: 12px;
-      color: #a9b1bb;
-    }
-    b {
-      color: #bcf77f;
+      margin-top: 14px;
+      color: #adb7c1;
+      line-height: 1.55;
+      font-size: 12px;
     }
     [hidden] {
       display: none;
     }
   </style>
-  <h1>Repro <b>· Bug Capture</b></h1>
-  <p id="address">Open an HTTP(S) page first.</p>
-  <p id="profile"></p>
-  <a id="open" hidden>Open in Repro ↗</a>
+  <h1>
+    <img src="icon-32.png" width="25" height="25" alt="" /> Repro
+    <span>Bug Capture</span>
+  </h1>
+  <p id="address" dir="ltr">Open an HTTP(S) page first.</p>
+  <p id="profile" role="status"></p>
   <button id="copy" hidden>Copy capture</button>
+  <a id="open" hidden>Open in Repro ↗</a>
   <small
-    >Review the path for private data. Only the URL path, origin and displayed
-    settings are shared. No cookies, typed text, query or fragment.</small
+    >Check the path for private data. Copy sends this profile to your clipboard.
+    Open sends it to the local Repro URL handler. Query strings, fragments,
+    cookies and form values are excluded.</small
+  >
+  <small
+    >Paste the JSON into Bug Capture in Repro. Direct opening requires a
+    compatible desktop installation.</small
   >
   <script src="popup.js"></script>
 </html>
