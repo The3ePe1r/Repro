@@ -1,3 +1,5 @@
+[راهنمای فارسی](fixes-fa.md)
+
 # From a clipped button to a tested change
 
 ## Try the included example
