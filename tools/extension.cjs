@@ -4,10 +4,10 @@ fs.mkdirSync("release", { recursive: true });
 for (const browser of ["chrome", "firefox"]) {
   const config = {
     manifest_version: 3,
-    name: "Open in Repro",
+    name: "Repro Bug Capture",
     description: "Send the current site to your desktop test workspace.",
-    version: "1.0.0",
-    permissions: ["activeTab"],
+    version: "1.1.0",
+    permissions: ["activeTab", "scripting"],
     action: { default_popup: "popup.html" },
   };
   if (browser === "firefox")

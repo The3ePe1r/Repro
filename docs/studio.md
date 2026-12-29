@@ -4,6 +4,8 @@
 
 Choose **Explore demo**, or open a local or deployed page you have permission to test. Select a view and click **Studio** in the toolbar. The top bar shows the source engine, dimensions and locale.
 
+[Bug Capture & Studio → Debug · راهنمای ابزارهای جدید](experiments.md)
+
 ## Compare a button across browsers
 
 1. In **Layout X-Ray**, choose another engine and click **Compare browsers**. Pick a box in the screenshot or filter the list by a selector, `grid` or `flex`.
@@ -48,4 +50,4 @@ Run this on an authorized staging site. The explorer deduplicates paths, ignores
 
 ## Session boundaries
 
-Except for Time Travel, Studio opens the selected view's entry URL in temporary local contexts with the same viewport, theme, locale, timezone and motion preference. It reuses local browser processes when possible and closes temporary contexts after use. Existing logins, navigation, device emulation, throttling and live DOM edits are not copied. Requests are limited to GET, HEAD and OPTIONS. Service workers and WebSockets are blocked. Studio jobs are cancellable and time out after 150 seconds.
+For the tools above except Time Travel, Studio opens the selected view's entry URL in temporary local contexts with the same viewport, theme, locale, timezone and motion preference. It reuses local browser processes when possible and closes temporary contexts after use. Existing logins, navigation, device emulation, throttling and live DOM edits are not copied. Requests are limited to GET, HEAD and OPTIONS. Service workers and WebSockets are blocked. Studio jobs are cancellable and time out after 150 seconds.

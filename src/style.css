@@ -572,7 +572,8 @@ textarea {
   color: var(--accent);
   border-color: var(--edge);
 }
-.finder {
+.finder,
+.bug-review {
   color: var(--fg);
   width: min(920px, 94vw);
   max-height: 89vh;
@@ -583,10 +584,12 @@ textarea {
   box-shadow: 0 20px 90px #0005;
   overflow: auto;
 }
-.finder::backdrop {
+.finder::backdrop,
+.bug-review::backdrop {
   background: #080910b8;
 }
-.finder h2 {
+.finder h2,
+.bug-review h2 {
   font-size: 20px;
   margin: 0;
   letter-spacing: -0.02em;

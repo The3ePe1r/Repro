@@ -1,3 +1,4 @@
+const { memory } = require("./experiments.cjs");
 const pw = require("playwright");
 const { z } = require("zod");
 const fs = require("node:fs"),
@@ -7,7 +8,14 @@ const { target } = require("./rules.cjs");
 const engines = ["chromium", "firefox", "webkit"];
 const args = z.object({
   id: z.int().min(0).max(7),
-  tool: z.enum(["compare", "states", "stress", "performance", "explore"]),
+  tool: z.enum([
+    "compare",
+    "states",
+    "stress",
+    "performance",
+    "explore",
+    "memory",
+  ]),
   engine: z.enum(engines).default("firefox"),
   selector: z.string().trim().min(1).max(500).default("button"),
   state: z.enum(["hover", "focus", "active", "disabled"]).default("hover"),
@@ -25,6 +33,7 @@ const args = z.object({
     .default("long"),
   limit: z.int().min(1).max(20).default(5),
   depth: z.int().min(0).max(3).default(2),
+  iterations: z.int().min(3).max(20).default(5),
   runs: z.union([z.literal(1), z.literal(3)]).default(1),
 });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -436,11 +445,15 @@ class Studio {
         let count = 0,
           blocked = 0;
         const explorer = a.tool === "explore";
+        let loaded = false;
         await ctx.route("**/*", async (route) => {
           const req = route.request();
           try {
             const u = target(req.url());
             if (
+              (a.tool === "memory" &&
+                (u.origin !== entry.origin ||
+                  (loaded && req.isNavigationRequest()))) ||
               !["GET", "HEAD", "OPTIONS"].includes(req.method()) ||
               (u.origin !== entry.origin &&
                 (req.isNavigationRequest() || explorer)) ||
@@ -488,6 +501,7 @@ class Studio {
           ]),
         );
         signal.throwIfAborted();
+        loaded = true;
         const value = await fn(p);
         signal.throwIfAborted();
         return { ...value, blocked };
@@ -543,6 +557,8 @@ class Studio {
         signal.throwIfAborted();
         return { pages, limited: seen.size > queue.length };
       }
+      if (a.tool === "memory")
+        return await slot(profile.engine, entry.href, (p) => memory(p, a));
       if (a.tool === "performance") {
         const samples = [];
         for (let i = 0; i < a.runs; i++)
@@ -585,4 +601,4 @@ class Studio {
     }
   }
 }
-module.exports = { Studio, routeKey, diffTree };
+module.exports = { Studio, routeKey, diffTree, shot, lightweight };

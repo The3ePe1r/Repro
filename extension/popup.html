@@ -1,24 +1,63 @@
-<!doctype html><meta charset="utf-8" /><title>Open in Repro</title
-><style>
-  body {
-    width: 260px;
-    padding: 12px;
-    background: #15191c;
-    color: #eee;
-    font: 14px system-ui;
-  }
-  p {
-    overflow-wrap: anywhere;
-  }
-  a {
-    display: block;
-    color: #121617;
-    padding: 10px;
-    background: #bcf77f;
-    text-decoration: none;
-    border-radius: 6px;
-  }</style
-><b>Repro</b>
-<p id="address">Open an HTTP(S) page first.</p>
-<a id="open" hidden style="display: none">Open in desktop app ↗</a>
-<script src="popup.js"></script>
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>Repro · Bug Capture</title>
+  <style>
+    body {
+      width: 304px;
+      margin: 0;
+      padding: 20px;
+      color: #edf0f3;
+      background: #121518;
+      font: 14px/1.5 system-ui;
+    }
+    h1 {
+      font-size: 18px;
+      margin: 0 0 8px;
+    }
+    p {
+      overflow-wrap: anywhere;
+      color: #bbc3c9;
+    }
+    a,
+    button {
+      display: block;
+      font: inherit;
+      font-weight: 600;
+      text-align: center;
+      border-radius: 10px;
+      padding: 10px;
+      color: #142010;
+      background: #bcf77f;
+      text-decoration: none;
+      border: 0;
+      cursor: pointer;
+    }
+    button {
+      width: 100%;
+      background: #252a32;
+      color: white;
+      margin-top: 8px;
+    }
+    small {
+      display: block;
+      margin-top: 12px;
+      color: #a9b1bb;
+    }
+    b {
+      color: #bcf77f;
+    }
+    [hidden] {
+      display: none;
+    }
+  </style>
+  <h1>Repro <b>· Bug Capture</b></h1>
+  <p id="address">Open an HTTP(S) page first.</p>
+  <p id="profile"></p>
+  <a id="open" hidden>Open in Repro ↗</a>
+  <button id="copy" hidden>Copy capture</button>
+  <small
+    >Review the path for private data. Only the URL path, origin and displayed
+    settings are shared. No cookies, typed text, query or fragment.</small
+  >
+  <script src="popup.js"></script>
+</html>

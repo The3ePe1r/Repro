@@ -41,6 +41,7 @@ import {
 import { Settings, Preview } from "./views";
 import { Tools, Recorder, Compare, Rules, Connections } from "./panels";
 import { Discovery } from "./discovery";
+import { BugCapture } from "./experiments";
 import { Studio } from "./studio";
 import { useMotion, TabRail, moveWorkspace, Presence } from "./motion";
 import "./style.css";
@@ -214,7 +215,11 @@ function App() {
     active = views[id],
     running = views.length > 0,
     locked = !!working;
-  async function launch(next: Config, cloud?: { user: string; key: string }) {
+  async function launch(
+    next: Config,
+    cloud?: { user: string; key: string },
+    captured = false,
+  ) {
     const url = next.url.trim() || "demo";
     work("Opening browsers");
     log([]);
@@ -242,6 +247,19 @@ function App() {
       focusOn(false);
       navigate(0);
       recording(false);
+      if (captured) {
+        link(false);
+        try {
+          await api.call("bug-scroll", { id: 0, amount: next.steps[0].amount });
+        } catch {
+          say(
+            t(
+              "Opened without scroll restoration",
+              "نما بدون بازگرداندن اسکرول باز شد",
+            ),
+          );
+        }
+      }
     } catch (e) {
       setViews([]);
       say(String(e));
@@ -386,6 +404,12 @@ function App() {
       className={running ? "workspace" + (tall ? " tall" : "") : "home"}
       dir={fa ? "rtl" : "ltr"}
     >
+      <BugCapture
+        t={t}
+        running={running}
+        locked={locked}
+        apply={(cfg) => void launch(cfg, undefined, true)}
+      />
       {!running ? (
         <>
           <header>

@@ -1,3 +1,4 @@
+const { intercept } = require("./experiments.cjs");
 const { Studio } = require("./studio.cjs");
 const pw = require("playwright");
 const { PNG } = require("pngjs");
@@ -243,6 +244,10 @@ class Lab {
           !["HEAD", "GET", "OPTIONS"].includes(req.method())
         )
           return await route.abort();
+        if (s.mock && (await intercept(s, route, u, type))) {
+          if (s.mock) this.emit("mock-hits", { id, hits: s.mock.hits });
+          return;
+        }
         if (raw === "demo" && u.origin === origin && type === "document")
           return await route.fulfill({
             contentType: "text/html",

@@ -31,6 +31,18 @@ const send = (kind, data) => {
   if (win && !win.isDestroyed()) win.webContents.send("update", kind, data);
 };
 const lab = new Lab(send);
+const { decodeCapture } = require("./capture.cjs");
+const { Roles, mock } = require("./experiments.cjs");
+const { Sources, identify } = require("./source.cjs");
+const { shot, lightweight } = require("./studio.cjs");
+const roles = new Roles(),
+  sources = new Sources();
+let pendingCapture, roleSource;
+async function resetTools() {
+  sources.clear();
+  roleSource = undefined;
+  await roles.close();
+}
 const { Fresh } = require("./fresh.cjs");
 const { workflow } = require("./fresh-workflow.cjs");
 const fresh = new Fresh(send);
@@ -56,6 +68,15 @@ function workspace(name) {
 function requested(url) {
   try {
     const u = new URL(url);
+    if (u.protocol === "repro:" && u.hostname === "capture") {
+      pendingCapture = decodeCapture(u.searchParams.get("data"));
+      if (win) {
+        send("capture", "");
+        win.show();
+        win.focus();
+      }
+      return;
+    }
     if (u.protocol === "repro:" && u.hostname === "open") {
       const addr = target(u.searchParams.get("url"));
       external = addr.origin + addr.pathname;
@@ -187,6 +208,95 @@ async function dispatch(e, cmd, args) {
       return shell.openExternal(
         "https://github.com/" + a.repo + "/actions/runs/" + a.runId,
       );
+    case "bug-pending": {
+      const value = pendingCapture;
+      pendingCapture = null;
+      return value;
+    }
+    case "bug-scroll": {
+      const p = lab.slot(id).page;
+      if (!Number.isFinite(a.amount) || a.amount < 0 || a.amount > 1)
+        throw Error("Invalid position");
+      await p.waitForLoadState("load", { timeout: 8000 });
+      await p.evaluate(() =>
+        Promise.race([
+          document.fonts.ready.then(() => true),
+          new Promise((r) => setTimeout(r, 1500)),
+        ]),
+      );
+      return lab.action(id, { type: "scroll", amount: a.amount }, false);
+    }
+    case "bug-import":
+      return decodeCapture(a.raw);
+    case "mock-get":
+      return lab.slot(id).mock || null;
+    case "mock-set":
+      return mock(lab.slot(id), a.rule);
+    case "mock-reload": {
+      const s = lab.slot(id);
+      await s.page.reload({ waitUntil: "load", timeout: 16000 });
+      return s.mock || null;
+    }
+    case "source-pick": {
+      const p = lab.slot(id).page;
+      return p.evaluate(() =>
+        Array.from(document.querySelectorAll("body *"))
+          .slice(0, 1500)
+          .filter((el) => el.getClientRects().length)
+          .map((el) => {
+            const path = [];
+            while (el && el !== document.body) {
+              if (el.id) {
+                path.unshift("#" + CSS.escape(el.id));
+                break;
+              }
+              path.unshift(
+                el.localName +
+                  ":nth-child(" +
+                  (Array.prototype.indexOf.call(el.parentElement.children, el) +
+                    1) +
+                  ")",
+              );
+              el = el.parentElement;
+            }
+            return path.join(">");
+          })
+          .filter((q) => q.length <= 500)
+          .slice(0, 250),
+      );
+    }
+    case "source-find": {
+      if (typeof a.selector !== "string" || a.selector.length > 500)
+        throw Error("Invalid selector");
+      const el = lab.slot(id).page.locator("css=" + a.selector);
+      if ((await el.count()) !== 1) throw Error("Choose one element");
+      const info = await el.evaluate(identify);
+      const f = await dialog.showOpenDialog(win, {
+        title: "Select your source folder",
+        properties: ["openDirectory"],
+      });
+      if (f.canceled) return null;
+      return sources.scan(f.filePaths[0], info);
+    }
+    case "source-code":
+      return shell.openExternal(await sources.editor(a.key));
+    case "role-open": {
+      const s = lab.slot(id);
+      if ((s.v.url || lab.cfg.url) === "demo")
+        throw Error("Use a test site with sign-in");
+      if (roleSource !== s) {
+        await roles.close();
+        roleSource = s;
+      }
+      return roles.open(s, a.role);
+    }
+    case "role-compare": {
+      const s = lab.slot(id);
+      if (roleSource !== s) throw Error("Open test sessions for this view");
+      return roles.compare(s, a.path, a.selector, shot, lightweight);
+    }
+    case "role-clear":
+      return roles.close();
     case "studio-run":
       return lab.studio.run(a);
     case "studio-cancel":
@@ -274,6 +384,7 @@ async function dispatch(e, cmd, args) {
     case "discover-test":
       return save("repro-regression.cjs", discovery.test(a.finding));
     case "open": {
+      await resetTools();
       sandbox.reset();
       discovery.reset();
       opening = true;
@@ -298,6 +409,7 @@ async function dispatch(e, cmd, args) {
       }
     }
     case "home":
+      await resetTools();
       sandbox.reset();
       discovery.reset();
       await lab.close();
@@ -608,10 +720,12 @@ else {
         discovery.cancel();
         fresh.stop();
         sandbox.reset();
-        Promise.allSettled([lab.close(), bridge.close()]).finally(() => {
-          db.close();
-          app.quit();
-        });
+        Promise.allSettled([lab.close(), bridge.close(), resetTools()]).finally(
+          () => {
+            db.close();
+            app.quit();
+          },
+        );
       }
     });
     win.loadURL(entry);

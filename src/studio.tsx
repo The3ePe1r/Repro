@@ -1,5 +1,10 @@
+import { Experiments } from "./experiments";
 import { useEffect, useState, useRef } from "react";
 import {
+  Braces,
+  FileSearch,
+  Users,
+  MemoryStick,
   Layers,
   Scan,
   Timer,
@@ -136,6 +141,30 @@ const tabs = [
     Route,
     "Check internal pages from the entry URL, one at a time.",
     "صفحه‌های داخلی رو از آدرس ورودی، یکی‌یکی بررسی کن.",
+  ],
+  [
+    "API Mock Lab",
+    Braces,
+    "Replace one API response in the selected live view.",
+    "پاسخ یک API رو در نمای زندهٔ انتخابی عوض کن.",
+  ],
+  [
+    "Source Detective",
+    FileSearch,
+    "Select an element, then search your local source folder.",
+    "یک عنصر انتخاب کن و پوشهٔ محلی پروژه رو بگرد.",
+  ],
+  [
+    "Auth Flow Lab",
+    Users,
+    "Compare two independent sign-ins on your test site.",
+    "دو ورود مستقل رو در سایت آزمایشی مقایسه کن.",
+  ],
+  [
+    "Memory Leak Hunter",
+    MemoryStick,
+    "Track memory and DOM growth over repeat interactions.",
+    "رشد حافظه و DOM رو بعد از تکرار یک تعامل بررسی کن.",
   ],
 ] as const;
 const image = (v: string) => "data:image/jpeg;base64," + v;
@@ -876,7 +905,7 @@ export function Studio({
           <div className="st-rail">
             {tabs.map(([name, Sym], i) => (
               <div key={i}>
-                {(i === 0 || i === 3 || i === 6) && (
+                {(i === 0 || i === 3 || i === 6 || i === 8) && (
                   <small>
                     {
                       [
@@ -887,6 +916,8 @@ export function Studio({
                         "",
                         "",
                         t("Measure", "اندازه‌گیری"),
+                        "",
+                        t("Debug", "عیب‌یابی"),
                       ][i]
                     }
                   </small>
@@ -911,305 +942,320 @@ export function Studio({
                   {name}
                 </h2>
                 <p>{t(en, ir)}</p>
-                {tab !== 5 && (
-                  <section className="st-controls">
-                    {tab < 3 && (
-                      <>
-                        <b>{active.engine}</b>
-                        <ArrowRight />
-                        <select
-                          aria-label="Compare engine"
-                          disabled={busy}
-                          value={second}
-                          onChange={(e) => {
-                            choose(e.target.value);
-                            pair(undefined);
-                          }}
-                        >
-                          {engines
-                            .filter((e) => e !== active.engine)
-                            .map((e) => (
-                              <option key={e}>{e}</option>
-                            ))}
-                        </select>
-                      </>
-                    )}
-                    {tab === 3 && (
-                      <>
-                        <input
-                          dir="ltr"
-                          aria-label="State selector"
-                          placeholder="CSS selector"
-                          disabled={busy}
-                          value={sel}
-                          onChange={(e) => {
-                            point(e.target.value);
-                            trial(undefined);
-                          }}
-                        />
-                        <select
-                          aria-label="State"
-                          disabled={busy}
-                          value={state}
-                          onChange={(e) => {
-                            setState(e.target.value);
-                            trial(undefined);
-                          }}
-                        >
-                          {["hover", "focus", "active", "disabled"].map((k) => (
-                            <option key={k}>{k}</option>
-                          ))}
-                        </select>
-                      </>
-                    )}
-                    {tab === 4 && (
-                      <select
-                        aria-label="Stress scenario"
-                        disabled={busy}
-                        value={mode}
-                        onChange={(e) => {
-                          change(e.target.value);
-                          trial(undefined);
-                        }}
-                      >
-                        {[
-                          "long",
-                          "empty",
-                          "broken",
-                          "serif",
-                          "mono",
-                          "large",
-                          "translated",
-                          "rtl",
-                        ].map((v, i) => (
-                          <option key={v} value={v}>
-                            {
-                              (fa
-                                ? [
-                                    "متن طولانی",
-                                    "متن خالی",
-                                    "تصاویر خراب",
-                                    "فونت سریف",
-                                    "فونت تک‌عرض",
-                                    "متن بزرگ",
-                                    "ترجمهٔ فارسی",
-                                    "راست به چپ",
-                                  ]
-                                : [
-                                    "Long text",
-                                    "Empty text",
-                                    "Broken images",
-                                    "Serif font",
-                                    "Monospace",
-                                    "Large text",
-                                    "Persian translation",
-                                    "RTL",
-                                  ])[i]
-                            }
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                    {tab === 6 && (
-                      <select
-                        aria-label="Runs"
-                        disabled={busy}
-                        value={runs}
-                        onChange={(e) => {
-                          repeat(+e.target.value);
-                          report(undefined);
-                        }}
-                      >
-                        {[1, 3].map((n) => (
-                          <option key={n} value={n}>
-                            {n} × {t("per browser", "هر مرورگر")}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                    {tab === 7 && (
-                      <>
-                        {[true, false].map((l) => (
-                          <label key={String(l)}>
-                            {l
-                              ? t("Page limit", "سقف صفحه")
-                              : t("Depth", "عمق")}
+                {tab >= 8 ? (
+                  <Experiments
+                    t={t}
+                    active={active}
+                    tab={tab}
+                    selector={selector}
+                    busy={busy}
+                    wait={wait}
+                  />
+                ) : (
+                  <>
+                    {tab !== 5 && (
+                      <section className="st-controls">
+                        {tab < 3 && (
+                          <>
+                            <b>{active.engine}</b>
+                            <ArrowRight />
                             <select
+                              aria-label="Compare engine"
                               disabled={busy}
-                              value={l ? limit : depth}
+                              value={second}
                               onChange={(e) => {
-                                (l ? bound : level)(+e.target.value);
-                                show(undefined);
+                                choose(e.target.value);
+                                pair(undefined);
                               }}
                             >
-                              {(l ? [1, 3, 5, 10, 20] : [0, 1, 2, 3]).map(
-                                (n) => (
-                                  <option key={n}>{n}</option>
+                              {engines
+                                .filter((e) => e !== active.engine)
+                                .map((e) => (
+                                  <option key={e}>{e}</option>
+                                ))}
+                            </select>
+                          </>
+                        )}
+                        {tab === 3 && (
+                          <>
+                            <input
+                              dir="ltr"
+                              aria-label="State selector"
+                              placeholder="CSS selector"
+                              disabled={busy}
+                              value={sel}
+                              onChange={(e) => {
+                                point(e.target.value);
+                                trial(undefined);
+                              }}
+                            />
+                            <select
+                              aria-label="State"
+                              disabled={busy}
+                              value={state}
+                              onChange={(e) => {
+                                setState(e.target.value);
+                                trial(undefined);
+                              }}
+                            >
+                              {["hover", "focus", "active", "disabled"].map(
+                                (k) => (
+                                  <option key={k}>{k}</option>
                                 ),
                               )}
                             </select>
-                          </label>
-                        ))}
-                      </>
-                    )}
-                    <span />
-                    {busy ? (
-                      <button onClick={() => api.call("studio-cancel")}>
-                        <Square />
-                        {t("Cancel", "توقف")}
-                      </button>
-                    ) : (
-                      <button
-                        className="primary"
-                        onClick={run}
-                        disabled={tab === 3 && !sel.trim()}
-                      >
-                        {empty ? <Play /> : <RefreshCw />}
-                        {empty
-                          ? tab < 3
-                            ? t("Compare browsers", "مقایسهٔ مرورگرها")
-                            : tab === 7
-                              ? t("Explore pages", "بررسی صفحات")
-                              : t("Run check", "شروع بررسی")
-                          : t("Run again", "اجرای دوباره")}
-                      </button>
-                    )}
-                  </section>
-                )}
-                {error && <p role="alert">{error}</p>}
-                {busy ? (
-                  <div className="st-blank" role="status">
-                    <div className="spinner" />
-                    {t("Checking", "در حال بررسی")} · {label}
-                  </div>
-                ) : tab === 5 ? (
-                  <Timeline
-                    key={tape.frames.length + "-" + tape.frames.at(-1)?.seq}
-                    t={t}
-                    tape={tape}
-                    call={call}
-                    close={() => dialog.current?.close()}
-                  />
-                ) : empty ? (
-                  <div className="st-blank">
-                    <Icon />
-                    <b>{active.name}</b>
-                    <div>
-                      {tab === 7
-                        ? t(
-                            "Only scan authorized sites. Same-origin links only. No forms, redirects or query links. GET requests can still change server state.",
-                            "فقط سایت مجاز رو بررسی کن. لینک‌های هم‌مبدأ بدون فرم، ریدایرکت و پارامتر بررسی می‌شن. درخواست GET هم ممکنه وضعیت سرور رو تغییر بده.",
-                          )
-                        : t(
-                            "Fresh local sessions use the entry URL, viewport, theme and locale. Your live tabs stay open.",
-                            "نشست موقت محلی با آدرس ورودی، ابعاد، تم و زبان همین نما اجرا می‌شه. تب‌های فعلیت باز می‌مونن.",
-                          )}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="st-result">
-                    {tab < 3 && comparison && (
-                      <>
-                        {comparison.captures.some(
-                          (c) => c.partial || c.blocked > 0,
-                        ) && (
-                          <p>
-                            {t(
-                              "Limited coverage. Some requests were blocked or the 700 element limit was reached.",
-                              "پوشش محدود است. بعضی درخواست‌ها مسدود شدن یا صفحه به سقف ۷۰۰ عنصر رسیده.",
-                            )}
-                          </p>
+                          </>
                         )}
-                        {tab === 0 ? (
-                          <XRay data={comparison} t={t} />
-                        ) : tab === 1 ? (
-                          <Ghost data={comparison} t={t} />
+                        {tab === 4 && (
+                          <select
+                            aria-label="Stress scenario"
+                            disabled={busy}
+                            value={mode}
+                            onChange={(e) => {
+                              change(e.target.value);
+                              trial(undefined);
+                            }}
+                          >
+                            {[
+                              "long",
+                              "empty",
+                              "broken",
+                              "serif",
+                              "mono",
+                              "large",
+                              "translated",
+                              "rtl",
+                            ].map((v, i) => (
+                              <option key={v} value={v}>
+                                {
+                                  (fa
+                                    ? [
+                                        "متن طولانی",
+                                        "متن خالی",
+                                        "تصاویر خراب",
+                                        "فونت سریف",
+                                        "فونت تک‌عرض",
+                                        "متن بزرگ",
+                                        "ترجمهٔ فارسی",
+                                        "راست به چپ",
+                                      ]
+                                    : [
+                                        "Long text",
+                                        "Empty text",
+                                        "Broken images",
+                                        "Serif font",
+                                        "Monospace",
+                                        "Large text",
+                                        "Persian translation",
+                                        "RTL",
+                                      ])[i]
+                                }
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                        {tab === 6 && (
+                          <select
+                            aria-label="Runs"
+                            disabled={busy}
+                            value={runs}
+                            onChange={(e) => {
+                              repeat(+e.target.value);
+                              report(undefined);
+                            }}
+                          >
+                            {[1, 3].map((n) => (
+                              <option key={n} value={n}>
+                                {n} × {t("per browser", "هر مرورگر")}
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                        {tab === 7 && (
+                          <>
+                            {[true, false].map((l) => (
+                              <label key={String(l)}>
+                                {l
+                                  ? t("Page limit", "سقف صفحه")
+                                  : t("Depth", "عمق")}
+                                <select
+                                  disabled={busy}
+                                  value={l ? limit : depth}
+                                  onChange={(e) => {
+                                    (l ? bound : level)(+e.target.value);
+                                    show(undefined);
+                                  }}
+                                >
+                                  {(l ? [1, 3, 5, 10, 20] : [0, 1, 2, 3]).map(
+                                    (n) => (
+                                      <option key={n}>{n}</option>
+                                    ),
+                                  )}
+                                </select>
+                              </label>
+                            ))}
+                          </>
+                        )}
+                        <span />
+                        {busy ? (
+                          <button onClick={() => api.call("studio-cancel")}>
+                            <Square />
+                            {t("Cancel", "توقف")}
+                          </button>
                         ) : (
-                          <Dom data={comparison} t={t} />
+                          <button
+                            className="primary"
+                            onClick={run}
+                            disabled={tab === 3 && !sel.trim()}
+                          >
+                            {empty ? <Play /> : <RefreshCw />}
+                            {empty
+                              ? tab < 3
+                                ? t("Compare browsers", "مقایسهٔ مرورگرها")
+                                : tab === 7
+                                  ? t("Explore pages", "بررسی صفحات")
+                                  : t("Run check", "شروع بررسی")
+                              : t("Run again", "اجرای دوباره")}
+                          </button>
                         )}
-                      </>
+                      </section>
                     )}
-                    {(tab === 3 || tab === 4) && exp && (
-                      <>
-                        <div className="st-pair">
-                          {[exp.before, exp.after].map((v, i) => (
-                            <div key={i}>
-                              <b>
-                                {i ? t("After", "بعد") : t("Before", "قبل")}
-                              </b>
-                              <div className="st-canvas">
-                                <img
-                                  src={image(v)}
-                                  alt={i ? "After" : "Before"}
-                                />
-                              </div>
-                            </div>
-                          ))}
+                    {error && <p role="alert">{error}</p>}
+                    {busy ? (
+                      <div className="st-blank" role="status">
+                        <div className="spinner" />
+                        {t("Checking", "در حال بررسی")} · {label}
+                      </div>
+                    ) : tab === 5 ? (
+                      <Timeline
+                        key={tape.frames.length + "-" + tape.frames.at(-1)?.seq}
+                        t={t}
+                        tape={tape}
+                        call={call}
+                        close={() => dialog.current?.close()}
+                      />
+                    ) : empty ? (
+                      <div className="st-blank">
+                        <Icon />
+                        <b>{active.name}</b>
+                        <div>
+                          {tab === 7
+                            ? t(
+                                "Only scan authorized sites. Same-origin links only. No forms, redirects or query links. GET requests can still change server state.",
+                                "فقط سایت مجاز رو بررسی کن. لینک‌های هم‌مبدأ بدون فرم، ریدایرکت و پارامتر بررسی می‌شن. درخواست GET هم ممکنه وضعیت سرور رو تغییر بده.",
+                              )
+                            : t(
+                                "Fresh local sessions use the entry URL, viewport, theme and locale. Your live tabs stay open.",
+                                "نشست موقت محلی با آدرس ورودی، ابعاد، تم و زبان همین نما اجرا می‌شه. تب‌های فعلیت باز می‌مونن.",
+                              )}
                         </div>
-                        {exp.blocked > 0 && (
-                          <p>
-                            {exp.blocked}{" "}
-                            {t("blocked requests", "درخواست مسدود")}
-                          </p>
-                        )}
-                        {exp.changes && (
+                      </div>
+                    ) : (
+                      <div className="st-result">
+                        {tab < 3 && comparison && (
                           <>
-                            <p>
-                              {exp.applies
-                                ? t("State matched", "حالت فعال شد")
-                                : t(
-                                    "State did not match",
-                                    "حالت فعال نشد",
-                                  )}{" "}
-                              · {exp.changes.length}{" "}
-                              {t("measured style changes", "تغییر استایل")}
-                            </p>
-                            <Deltas changes={exp.changes} />
+                            {comparison.captures.some(
+                              (c) => c.partial || c.blocked > 0,
+                            ) && (
+                              <p>
+                                {t(
+                                  "Limited coverage. Some requests were blocked or the 700 element limit was reached.",
+                                  "پوشش محدود است. بعضی درخواست‌ها مسدود شدن یا صفحه به سقف ۷۰۰ عنصر رسیده.",
+                                )}
+                              </p>
+                            )}
+                            {tab === 0 ? (
+                              <XRay data={comparison} t={t} />
+                            ) : tab === 1 ? (
+                              <Ghost data={comparison} t={t} />
+                            ) : (
+                              <Dom data={comparison} t={t} />
+                            )}
                           </>
                         )}
-                        {exp.issues && (
+                        {(tab === 3 || tab === 4) && exp && (
                           <>
-                            <p>
-                              {t("Findings", "موارد شناسایی‌شده")} ·{" "}
-                              {exp.prior?.length} → {exp.issues.length}
-                            </p>
-                            <Findings items={exp.issues} />
+                            <div className="st-pair">
+                              {[exp.before, exp.after].map((v, i) => (
+                                <div key={i}>
+                                  <b>
+                                    {i ? t("After", "بعد") : t("Before", "قبل")}
+                                  </b>
+                                  <div className="st-canvas">
+                                    <img
+                                      src={image(v)}
+                                      alt={i ? "After" : "Before"}
+                                    />
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                            {exp.blocked > 0 && (
+                              <p>
+                                {exp.blocked}{" "}
+                                {t("blocked requests", "درخواست مسدود")}
+                              </p>
+                            )}
+                            {exp.changes && (
+                              <>
+                                <p>
+                                  {exp.applies
+                                    ? t("State matched", "حالت فعال شد")
+                                    : t(
+                                        "State did not match",
+                                        "حالت فعال نشد",
+                                      )}{" "}
+                                  · {exp.changes.length}{" "}
+                                  {t("measured style changes", "تغییر استایل")}
+                                </p>
+                                <Deltas changes={exp.changes} />
+                              </>
+                            )}
+                            {exp.issues && (
+                              <>
+                                <p>
+                                  {t("Findings", "موارد شناسایی‌شده")} ·{" "}
+                                  {exp.prior?.length} → {exp.issues.length}
+                                </p>
+                                <Findings items={exp.issues} />
+                              </>
+                            )}
                           </>
                         )}
-                      </>
+                        {tab === 6 && samples && (
+                          <Metrics samples={samples} t={t} />
+                        )}
+                        {tab === 7 && pages && (
+                          <>
+                            <p>
+                              {pages.pages.length}{" "}
+                              {t("pages checked", "صفحه بررسی شد")}{" "}
+                              {pages.limited &&
+                                t("· Page limit reached", "· سقف صفحه")}
+                            </p>
+                            {pages.pages.map((p, i) => (
+                              <details key={i} open={i === 0} dir="ltr">
+                                <summary>
+                                  {p.route} ·{" "}
+                                  {p.error
+                                    ? t("Incomplete", "ناقص")
+                                    : p.issues.length +
+                                      " " +
+                                      t("findings", "مورد") +
+                                      " · " +
+                                      p.blocked +
+                                      " " +
+                                      t("blocked", "مسدود")}{" "}
+                                  · {t("depth", "عمق")} {p.depth}
+                                </summary>
+                                <Findings items={p.issues} />
+                              </details>
+                            ))}
+                          </>
+                        )}
+                      </div>
                     )}
-                    {tab === 6 && samples && (
-                      <Metrics samples={samples} t={t} />
-                    )}
-                    {tab === 7 && pages && (
-                      <>
-                        <p>
-                          {pages.pages.length}{" "}
-                          {t("pages checked", "صفحه بررسی شد")}{" "}
-                          {pages.limited &&
-                            t("· Page limit reached", "· سقف صفحه")}
-                        </p>
-                        {pages.pages.map((p, i) => (
-                          <details key={i} open={i === 0} dir="ltr">
-                            <summary>
-                              {p.route} ·{" "}
-                              {p.error
-                                ? t("Incomplete", "ناقص")
-                                : p.issues.length +
-                                  " " +
-                                  t("findings", "مورد") +
-                                  " · " +
-                                  p.blocked +
-                                  " " +
-                                  t("blocked", "مسدود")}{" "}
-                              · {t("depth", "عمق")} {p.depth}
-                            </summary>
-                            <Findings items={p.issues} />
-                          </details>
-                        ))}
-                      </>
-                    )}
-                  </div>
+                  </>
                 )}
               </div>
             </div>
