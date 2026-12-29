@@ -35,6 +35,9 @@ A layout can look perfect in your browser and break on someone else's device. Re
 | ↔️ | **Mirror mode** | Replay supported interactions across views while keeping protected and unmatched elements local. |
 | 📏 | **Breakpoint Hunter** | Sweep widths to pinpoint where layout overflow appears. |
 | 🔎 | **Bug Finder + Inspector** | Find clipped controls, reproduce a finding in a clean session and inspect computed CSS. |
+| 🔬 | **[CSS Detective + Fix Sandbox](docs/fixes.md)** | Rank matching rules by measured impact, try CSS or inline HTML in three engines and export a CSS patch. |
+| 🔁 | **[Regression Radar + Bug Bisect](docs/fixes.md#regression-radar-and-bug-bisect)** | Save a GitHub Actions check for a finding and trace it to a failing commit. |
+| 📱 | **[Real Device Bridge](docs/fixes.md#real-device-bridge--android-usb)** | Capture Chrome on an authorized Android test device over ADB (experimental). |
 | ♿ | **Accessibility** | Surface accessibility findings alongside layout problems. |
 | 🎛️ | **Network & Chaos Mode** | Simulate offline, delays, request failures and content stress. |
 | ⏺️ | **Record & Replay** | Record supported interactions and rerun scenarios. |
@@ -100,6 +103,14 @@ Up to 600 widths per browser and locale are measured. Profile counts refer to ma
 Run an exported test with `node repro-regression.cjs` in a project with Playwright and the selected browser installed. Exit 0 means pass, 1 regression, 2 incomplete run (for example a missing selector). Set `REPRO_URL` at runtime for URLs originally containing a query or fragment. Review paths and selectors before sharing. Demo checks embed the demo fixture.
 
 </details>
+
+## Try a fix in three browsers
+
+After inspecting the clipped button, open **CSS Detective**, change `width: 96px` to `auto` and choose **Test in 3 browsers**. The Firefox label fits. The separate page overflow remains visible.
+
+[![Fix Sandbox shows measured clipping and overflow in Chromium, Firefox and WebKit](docs/sandbox.png)](docs/fixes.md)
+
+[Review the CSS patch, set up regression checks or connect an Android phone →](docs/fixes.md)
 
 ## Fresh Machine
 
