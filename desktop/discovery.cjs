@@ -25,7 +25,7 @@ const parameters = z
 const demo = () => readFileSync(join(__dirname, "demo.html"), "utf8");
 
 // These functions are self-contained so the exported regression check runs the same probe.
-async function openPage(browser, url, html, profile, width) {
+async function openPage(browser, url, html, profile, width, observe) {
   const context = await browser.newContext({
     viewport: { width, height: profile.height },
     locale: profile.locale,
@@ -37,6 +37,7 @@ async function openPage(browser, url, html, profile, width) {
   try {
     const page = await context.newPage();
     page.setDefaultTimeout(6000);
+    if (observe) observe(page);
     const origin = new URL(url).origin;
     context.on("page", (other) => {
       if (other !== page) other.close().catch(() => {});
@@ -446,4 +447,4 @@ class Discovery {
     }
   }
 }
-module.exports = { Discovery, collect, parameters };
+module.exports = { Discovery, collect, parameters, openPage, generateTest };

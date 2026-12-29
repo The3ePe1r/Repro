@@ -44,6 +44,7 @@ import { Discovery } from "./discovery";
 import { useMotion, TabRail, moveWorkspace, Presence } from "./motion";
 import "./style.css";
 import "./motion.css";
+import { Fixes, Bridge } from "./fixes";
 import { FreshMachine } from "./fresh";
 
 const tabs = [
@@ -445,6 +446,7 @@ function App() {
                 <Import />
                 {t("Import recipe", "ورود سناریو")}
               </button>
+              <Bridge fa={fa} entry={c.url} />
               <FreshMachine entry={c.url} locked={locked} fa={fa} />
               <button onClick={() => modal("Cloud")}>
                 <Cloud /> BrowserStack
@@ -798,6 +800,7 @@ function App() {
                       onChange={(e) => point(e.target.value)}
                     />
                     <button onClick={() => show(selector)}>Highlight</button>
+                    <Fixes id={id} selector={selector} fa={fa} />
                     <button
                       onClick={async () =>
                         inspect(

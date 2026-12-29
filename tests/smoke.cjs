@@ -38,6 +38,15 @@ const fs = require("node:fs"),
     await w.emulateMedia({ reducedMotion: "no-preference" });
     await w.locator('html[data-motion="full"]').waitFor();
     await shot("welcome");
+    await click("Android USB");
+    const bridge = w.getByRole("dialog", { name: "Real Device Bridge" });
+    assert.equal(
+      await bridge
+        .getByRole("button", { name: "Capture on Android" })
+        .isDisabled(),
+      true,
+    );
+    await click("Close bridge");
     await click("Fresh Machine");
     const machine = w.getByRole("dialog", { name: "Fresh Machine" });
     await machine.getByLabel("Entry page").waitFor();
@@ -118,6 +127,22 @@ const fs = require("node:fs"),
     await finder.getByText("Reproduced", { exact: true }).waitFor();
     await finder.locator(".proof img").waitFor();
     await shot("reproduced");
+    await click("CSS Detective");
+    const fixes = w.getByRole("dialog", { name: "CSS Detective" });
+    await fixes.locator(".fx-list").waitFor();
+    await fixes
+      .locator(".fx-list button")
+      .filter({ hasText: "width: 96px" })
+      .first()
+      .click();
+    await fixes.getByLabel("CSS value").fill("auto");
+    await click("Test in 3 browsers");
+    await fixes.locator(".fx-results img").nth(2).waitFor({ timeout: 95000 });
+    await shot("sandbox");
+    await click("Review Git Patch");
+    const patch = await fixes.locator(".fx-export pre").textContent();
+    assert.match(patch, /\+ +width: auto/);
+    await click("Close CSS Detective");
     await click("Close finder");
     await click("Breakpoints");
     await click("Scan Phone");

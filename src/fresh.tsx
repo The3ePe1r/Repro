@@ -62,7 +62,7 @@ function Card({
         <b>
           {cloud
             ? fa
-              ? "ماشین تازه"
+              ? "فِرِش ماشین"
               : "Fresh machine"
             : fa
               ? "این دستگاه"
@@ -123,7 +123,7 @@ export function FreshMachine({
   const steps: Record<Stage, string> = {
     verify: t("Checking workflow", "بررسی تنظیمات"),
     queued: t("Waiting for GitHub", "در صف گیت‌هاب"),
-    running: t("Running on a fresh machine", "اجرای تست روی ماشین تازه"),
+    running: t("Running on a fresh machine", "اجرای تست روی فِرِش ماشین"),
     download: t("Verifying report", "بررسی گزارش"),
     preview: t("Opening clean browser", "اجرای مرورگر تازه"),
   };
@@ -226,12 +226,12 @@ export function FreshMachine({
     <>
       <button disabled={locked} className="fm-trigger" onClick={open}>
         <Layers />
-        {t("Fresh Machine", "ماشین تازه")}
+        {t("Fresh Machine", "فِرِش ماشین")}
       </button>
       <dialog
         className="finder fm"
         ref={dialog}
-        aria-label={t("Fresh Machine", "ماشین تازه")}
+        aria-label={t("Fresh Machine", "فِرِش ماشین")}
         onCancel={(e) => {
           if (busy) e.preventDefault();
         }}
@@ -243,7 +243,7 @@ export function FreshMachine({
       >
         <section className="hunt-heading">
           <Layers />
-          <h2>{t("Fresh Machine", "ماشین تازه")}</h2>
+          <h2>{t("Fresh Machine", "فِرِش ماشین")}</h2>
           <span />
           {runId && (
             <button onClick={() => api.call("fresh-link", { repo, runId })}>

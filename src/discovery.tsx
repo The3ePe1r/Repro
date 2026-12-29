@@ -8,6 +8,7 @@ import {
   RotateCcw,
   Focus,
 } from "lucide-react";
+import { Fixes, HistoryTools } from "./fixes";
 import { api } from "./types";
 type Profile = {
   engine: string;
@@ -272,6 +273,23 @@ export function Discovery({
                 </label>
               )}
               {actions(selected, width)}
+              {capture && (
+                <>
+                  <section>
+                    <Fixes
+                      fa={fa}
+                      finding={selected.id}
+                      width={width}
+                      selector={selected.issue.selector}
+                    />
+                  </section>
+                  <HistoryTools
+                    key={selected.id}
+                    fa={fa}
+                    finding={selected.id}
+                  />
+                </>
+              )}
               {capture && (
                 <>
                   <h3>

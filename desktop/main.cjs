@@ -36,6 +36,11 @@ const { workflow } = require("./fresh-workflow.cjs");
 const fresh = new Fresh(send);
 const { Discovery } = require("./discovery.cjs");
 const discovery = new Discovery(send);
+const { Sandbox } = require("./detective.cjs");
+const { historyWorkflow } = require("./history.cjs");
+const { Phone } = require("./phone.cjs");
+const sandbox = new Sandbox(),
+  bridge = new Phone();
 const hash = (v) =>
   crypto.createHash("sha256").update(JSON.stringify(v)).digest("hex");
 function saved() {
@@ -182,6 +187,62 @@ async function dispatch(e, cmd, args) {
       return shell.openExternal(
         "https://github.com/" + a.repo + "/actions/runs/" + a.runId,
       );
+    case "bridge-list":
+      return bridge.list();
+    case "bridge-close":
+      return bridge.close();
+    case "bridge-capture":
+      return bridge.capture(a);
+    case "history-workflow":
+      return save(
+        "repro-radar.yml",
+        historyWorkflow(discovery.lookup(a.finding)),
+      );
+    case "fix-inspect": {
+      if (a.finding) {
+        const { row, url, html } = discovery.lookup(a.finding);
+        if (
+          !Number.isInteger(a.width) ||
+          a.width < row.start ||
+          a.width > row.end ||
+          (a.width - row.start) % row.profile.step
+        )
+          throw Error("Choose a sampled width");
+        return sandbox.inspect({
+          url,
+          html,
+          profile: row.profile,
+          width: a.width,
+          selector: row.issue.selector,
+        });
+      }
+      const s = lab.slot(id);
+      if (
+        typeof a.selector !== "string" ||
+        !a.selector.trim() ||
+        a.selector.length > 500
+      )
+        throw Error("Enter a CSS selector");
+      const demo = (s.v.url || lab.cfg.url) === "demo";
+      return sandbox.inspect({
+        url: s.url,
+        html: demo
+          ? fs.readFileSync(path.join(__dirname, "demo.html"), "utf8")
+          : null,
+        profile: s.v,
+        width: s.v.width,
+        selector: a.selector,
+      });
+    }
+    case "fix-preview":
+      return sandbox.compare(a);
+    case "fix-stop":
+      return sandbox.reset();
+    case "fix-patch": {
+      const patch = sandbox.patch(a);
+      if (!a.save) return patch;
+      return save("repro-fix.patch", patch);
+    }
     case "discover":
       return discovery.run(lab.slot(id).v.url || lab.cfg.url, a);
     case "discover-stop":
@@ -192,6 +253,7 @@ async function dispatch(e, cmd, args) {
     case "discover-test":
       return save("repro-regression.cjs", discovery.test(a.finding));
     case "open": {
+      sandbox.reset();
       discovery.reset();
       opening = true;
       try {
@@ -215,6 +277,7 @@ async function dispatch(e, cmd, args) {
       }
     }
     case "home":
+      sandbox.reset();
       discovery.reset();
       await lab.close();
       return saved();
@@ -521,7 +584,8 @@ else {
         win.hide();
         discovery.cancel();
         fresh.stop();
-        lab.close().finally(() => {
+        sandbox.reset();
+        Promise.allSettled([lab.close(), bridge.close()]).finally(() => {
           db.close();
           app.quit();
         });
