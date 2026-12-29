@@ -46,6 +46,14 @@ A layout can look perfect in your browser and break on someone else's device. Re
 | 📦 | **Reports & Playwright** | Export evidence, portable recipes and executable regression checks. |
 | 🧪 | **Fresh Machine** | Compare a local clean browser with Chrome on a disposable GitHub runner. |
 
+## Repro Studio
+
+Select a view and open **Studio**. Compare the same viewport in two engines with **Layout X-Ray**, **Ghost Overlay** and **DOM Diff**. Try control states in **State Inspector**, change content in **Stress Test** or trace an interaction with **Time Travel**. Use **Performance Lab** for loading and scroll samples or **Auto Explorer** for bounded same-origin page checks.
+
+[![Repro Studio comparing a flex header in Chromium and Firefox](docs/studio.png)](docs/studio.md)
+
+[Studio walkthrough and limits](docs/studio.md) · [راهنمای فارسی استودیو](docs/studio-fa.md)
+
 ## Get Repro
 
 | Platform | Native package |
