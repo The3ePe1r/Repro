@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, FolderOpen, Puzzle, X } from "lucide-react";
+import { ArrowUpRight, Check, Copy, FolderOpen, Puzzle, X } from "lucide-react";
 import { api } from "./types";
 import "./extension.css";
+
 type Text = (en: string, fa: string) => string;
 const browsers = {
   chrome: ["Chrome", "chrome://extensions"],
@@ -9,7 +10,12 @@ const browsers = {
   firefox: ["Firefox", "about:debugging#/runtime/this-firefox"],
 } as const;
 type Browser = keyof typeof browsers;
-type Prepared = { address: string; opened: boolean };
+type Prepared = {
+  address: string;
+  opened?: boolean;
+  launched?: boolean;
+  copied?: boolean;
+};
 
 export function ExtensionSetup({
   t,
@@ -24,18 +30,23 @@ export function ExtensionSetup({
   const [browser, choose] = useState<Browser>("chrome");
   const [result, ready] = useState<Prepared>();
   const [busy, wait] = useState(false);
-  const [copied, mark] = useState(false);
+  const [copied, mark] = useState<"page" | "path">();
   const [error, warn] = useState("");
   const firefox = browser === "firefox";
+  const [name, url] = browsers[browser];
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
-  async function setup() {
+  async function setup(launch: boolean) {
     wait(true);
     warn("");
+    mark(undefined);
     ready(undefined);
     try {
-      const folder = await api.call<Prepared>("extension-setup", { browser });
+      const folder = await api.call<Prepared>(
+        launch ? "extension-launch" : "extension-setup",
+        { browser, fa: document.documentElement.lang === "fa" },
+      );
       ready(folder);
       prepared();
     } catch {
@@ -48,6 +59,37 @@ export function ExtensionSetup({
     } finally {
       wait(false);
     }
+  }
+  function copyButton(kind: "page" | "path") {
+    return (
+      <button
+        disabled={busy}
+        onClick={async () => {
+          try {
+            await api.call("extension-copy", {
+              browser,
+              path: kind === "path",
+            });
+            mark(kind);
+            warn("");
+          } catch {
+            warn(
+              t(
+                "Select and copy the address manually.",
+                "آدرس رو دستی کپی کن.",
+              ),
+            );
+          }
+        }}
+      >
+        {copied === kind ? <Check /> : <Copy />}
+        {copied === kind
+          ? t("Copied", "کپی شد")
+          : kind === "page"
+            ? t("Copy address", "کپی آدرس")
+            : t("Copy path", "کپی مسیر")}
+      </button>
+    );
   }
   return (
     <dialog
@@ -63,6 +105,7 @@ export function ExtensionSetup({
         </h2>
         <span />
         <button
+          disabled={busy}
           aria-label={t("Close setup", "بستن راهنما")}
           onClick={() => dialog.current?.close()}
         >
@@ -71,8 +114,8 @@ export function ExtensionSetup({
       </section>
       <p>
         {t(
-          "The files are bundled with Repro. Only you can enable the extension in your browser.",
-          "فایل‌های افزونه همراه ریپرو هستن. فعال‌سازی در مرورگر با خودته.",
+          "Choose your browser. Repro will prepare the files and copy the local path to your clipboard.",
+          "مرورگرت رو انتخاب کن. ریپرو فایل‌ها رو آماده می‌کنه و مسیر محلی رو توی کلیپ‌بورد می‌ذاره.",
         )}
       </p>
       <section className="ext-tabs" dir="ltr">
@@ -85,7 +128,7 @@ export function ExtensionSetup({
               if (browser !== k) {
                 choose(k);
                 ready(undefined);
-                mark(false);
+                mark(undefined);
                 warn("");
               }
             }}
@@ -102,80 +145,74 @@ export function ExtensionSetup({
           )}
         </p>
       )}
-      <ol>
-        <li>
-          {t(
-            "Prepare the extension in a local folder.",
-            "فایل‌های افزونه رو در یک پوشهٔ محلی آماده کن.",
-          )}
-          <button className="primary" onClick={setup} disabled={busy}>
-            <FolderOpen />
-            {busy
-              ? t("Preparing…", "در حال آماده‌سازی…")
-              : result
-                ? t("Reopen folder", "باز کردن دوبارهٔ پوشه")
-                : t("Open extension folder", "باز کردن پوشهٔ افزونه")}
-          </button>
-          <div role="status">
-            {result && (
-              <>
-                {!result.opened && (
-                  <p>
-                    {t(
-                      "Open this location manually.",
-                      "این مسیر رو دستی باز کن.",
-                    )}
-                  </p>
-                )}
-                <code dir="ltr">{result.address}</code>
-              </>
+      <div className="ext-next">
+        {firefox
+          ? t(
+              "In Firefox, click Load Temporary Add-on and paste the manifest.json path into the file picker.",
+              "توی فایرفاکس Load Temporary Add-on رو بزن و مسیر فایل manifest.json رو توی پنجرهٔ انتخاب فایل بچسبون.",
+            )
+          : t(
+              "Open the guide in your browser. Under Manage extensions, enable Developer mode, click Load unpacked and select the copied folder.",
+              "راهنما توی مرورگر باز می‌شه. در بخش Manage extensions، گزینهٔ Developer mode رو روشن کن، Load unpacked رو بزن و پوشهٔ کپی‌شده رو انتخاب کن.",
             )}
-          </div>
-          {error && <p role="alert">{error}</p>}
-        </li>
-        <li>
-          {t(
-            "Paste this address into the selected browser.",
-            "این آدرس رو توی مرورگر انتخابی وارد کن.",
-          )}
-          <section dir="ltr" className="ext-url">
-            <code>{browsers[browser][1]}</code>
-            <button
-              onClick={async () => {
-                try {
-                  await api.call("extension-copy", { browser });
-                  mark(true);
-                } catch {
-                  warn(
-                    t(
-                      "Select and copy the address manually.",
-                      "آدرس رو دستی کپی کن.",
-                    ),
-                  );
-                }
-              }}
-            >
-              {copied ? <Check /> : <Copy />}
-              {copied ? t("Copied", "کپی شد") : t("Copy address", "کپی آدرس")}
-            </button>
-          </section>
-        </li>
-        <li>
-          {firefox
-            ? t(
-                "Choose Load Temporary Add-on and select manifest.json in the folder above.",
-                "گزینهٔ Load Temporary Add-on رو بزن و فایل manifest.json رو از پوشهٔ بالا انتخاب کن.",
-              )
-            : t(
-                "Turn on Developer mode, click Load unpacked and select the entire folder above.",
-                "Developer mode رو روشن کن، Load unpacked رو بزن و کل پوشهٔ بالا رو انتخاب کن.",
-              )}
-        </li>
-      </ol>
+      </div>
+      <button
+        className="primary ext-launch"
+        disabled={busy}
+        onClick={() => setup(true)}
+      >
+        {busy
+          ? t("Preparing…", "در حال آماده‌سازی…")
+          : firefox
+            ? t("Open Firefox installer", "باز کردن صفحهٔ نصب در فایرفاکس")
+            : t("Continue in " + name, "ادامه در " + name)}{" "}
+        <ArrowUpRight />
+      </button>
+      <div role="status">
+        {result && (
+          <>
+            {result.launched === false && (
+              <p className="ext-warning">
+                {t(
+                  "Could not start this browser. Open the address below manually.",
+                  "مرورگر باز نشد. آدرس پایین رو دستی توی مرورگرت باز کن.",
+                )}
+              </p>
+            )}
+            {result.opened === false && (
+              <p>
+                {t("Open this location manually.", "این مسیر رو دستی باز کن.")}
+              </p>
+            )}
+            {result.copied === false && (
+              <p>
+                {t(
+                  "Clipboard unavailable. Select the path below.",
+                  "کلیپ‌بورد در دسترس نیست. مسیر زیر رو انتخاب کن.",
+                )}
+              </p>
+            )}
+            <section dir="ltr" className="ext-url">
+              <code>{result.address}</code>
+              {copyButton("path")}
+            </section>
+          </>
+        )}
+      </div>
+      {error && <p role="alert">{error}</p>}
+      <section className="ext-fallback">
+        <button disabled={busy} onClick={() => setup(false)}>
+          <FolderOpen />
+          {t("Open extension folder", "باز کردن پوشهٔ افزونه")}
+        </button>
+        <span />
+        <code dir="ltr">{url}</code>
+        {copyButton("page")}
+      </section>
       <p>
         {t(
-          "On a test page, click the extension or press Alt+Shift+U. Review the path before sharing. To remove it, use your browser’s extensions page.",
-          "روی صفحهٔ تست، افزونه رو باز کن یا Alt+Shift+U بزن. قبل از اشتراک‌گذاری مسیر رو بررسی کن. برای حذف، به بخش افزونه‌های مرورگر برو.",
+          "After installation, press Alt+Shift+U on a test page. Keep the extension folder in place.",
+          "بعد از نصب، توی صفحهٔ تست Alt+Shift+U رو بزن. پوشهٔ افزونه رو جابه‌جا نکن.",
         )}
       </p>
     </dialog>

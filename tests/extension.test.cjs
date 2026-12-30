@@ -54,3 +54,101 @@ test("setup only exports a selected bundle, survives upgrades and refuses unexpe
     /Invalid extension folder|EEXIST/,
   );
 });
+
+const {
+  browserPage,
+  launchSetup,
+  launchOptions,
+} = require("../desktop/extension-launch.cjs");
+const { fileURLToPath } = require("node:url");
+
+test("browser launch is restricted to fixed programs and argument arrays", () => {
+  for (const bad of [
+    "__proto__",
+    "explorer.exe",
+    "toString",
+    ["chrome"],
+    null,
+  ]) {
+    assert.throws(() => browserPage(bad));
+    assert.throws(() => launchOptions(bad, "x"));
+  }
+  const win = launchOptions("edge", "file:///guide", "win32", {
+    ProgramFiles: "C:\\Program Files",
+    LOCALAPPDATA: "relative",
+  });
+  assert.deepEqual(win, [
+    [
+      "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+      ["file:///guide"],
+    ],
+  ]);
+  assert.deepEqual(launchOptions("chrome", "file:///test", "darwin"), [
+    ["/usr/bin/open", ["-b", "com.google.Chrome", "file:///test"]],
+  ]);
+  assert.deepEqual(
+    launchOptions("firefox", browserPage("firefox"), "linux")[0],
+    ["/usr/bin/firefox", ["-url", "about:debugging#/runtime/this-firefox"]],
+  );
+});
+test("guided setup copies only the local path and retains a manual fallback", async (t) => {
+  const appRoot = await fs.mkdtemp(path.join(os.tmpdir(), "repro guide #"));
+  t.after(() => fs.rm(appRoot, { force: true, recursive: true }));
+  await fs.mkdir(path.join(appRoot, "desktop"));
+  await fs.copyFile(
+    path.resolve(__dirname, "../desktop/extension-guide.html"),
+    path.join(appRoot, "desktop", "extension-guide.html"),
+  );
+  for (const variant of ["chrome", "firefox"]) {
+    const dir = path.join(appRoot, "dist", "extensions", variant);
+    await fs.mkdir(dir, { recursive: true });
+    for (const name of ["manifest.json", "popup.js", "popup.html"])
+      await fs.writeFile(path.join(dir, name), "test");
+  }
+  for (const browser of ["chrome", "edge", "firefox"]) {
+    let copied, target;
+    const opts = {
+      appRoot,
+      userData: appRoot,
+      browser,
+      fa: browser === "edge",
+      clipboard: {
+        writeText(v) {
+          copied = v;
+        },
+      },
+    };
+    const res = await launchSetup(opts, (bin, args) => {
+      target = args.at(-1);
+      return true;
+    });
+    assert.equal(res.launched, true);
+    assert.equal(copied, res.address);
+    if (browser === "firefox") {
+      assert.equal(target, "about:debugging#/runtime/this-firefox");
+      assert.equal(path.basename(copied), "manifest.json");
+    } else {
+      const guide = await fs.readFile(fileURLToPath(target), "utf8");
+      assert.ok(guide.includes(browserPage(browser)));
+      assert.ok(
+        guide.includes(opts.fa ? 'lang="fa" dir="rtl"' : 'lang="en" dir="ltr"'),
+      );
+      assert.doesNotMatch(guide, /BROWSER_NAME|BROWSER_URL|<script/);
+      assert.ok(!guide.includes(appRoot));
+    }
+    const missing = await launchSetup(
+      {
+        ...opts,
+        clipboard: {
+          writeText() {
+            throw Error("Unavailable");
+          },
+        },
+      },
+      () => false,
+    );
+    assert.equal(missing.launched, false);
+    assert.equal(missing.copied, false);
+    assert.equal(missing.address, copied);
+  }
+});

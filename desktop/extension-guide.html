@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Repro · Bug Capture / BROWSER_NAME</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #101215;
+        color: #edf0f3;
+        font:
+          16px/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 660px;
+        width: 100%;
+        padding: 36px 26px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #bcf77f;
+        font-weight: 650;
+      }
+      h1 {
+        font-size: clamp(25px, 4vw, 36px);
+        line-height: 1.4;
+        margin: 25px 0;
+      }
+      ol {
+        list-style: none;
+        padding: 0;
+        counter-reset: step;
+      }
+      li {
+        counter-increment: step;
+        position: relative;
+        padding: 18px;
+        padding-inline-start: 65px;
+        margin-bottom: 12px;
+        border: 1px solid #30343b;
+        background: #181b20;
+        border-radius: 16px;
+      }
+      li:before {
+        content: counter(step);
+        position: absolute;
+        inset-inline-start: 18px;
+        top: 17px;
+        border-radius: 50%;
+        background: #283524;
+        color: #bcf77f;
+        text-align: center;
+        width: 32px;
+        line-height: 32px;
+        font-weight: 650;
+      }
+      p {
+        margin: 4px 0 0;
+        color: #afb6c0;
+        font-size: 15px;
+      }
+      code,
+      bdi {
+        color: #bcf77f;
+        direction: ltr;
+        unicode-bidi: isolate;
+      }
+      code {
+        user-select: all;
+        white-space: nowrap;
+      }
+      footer {
+        margin-top: 24px;
+        color: #afb6c0;
+        font-size: 14px;
+      }
+      html[lang="en"] [lang="fa"],
+      html[lang="fa"] [lang="en"] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <svg
+          width="32"
+          height="32"
+          viewBox="0 0 32 32"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.3"
+          stroke-linejoin="round"
+        >
+          <path d="M5 19V5H19L27 13V27H13ZM5 5L13 13H27M13 13V27M5 19H19V5" />
+        </svg>
+        Repro · Bug Capture
+      </header>
+      <section lang="en">
+        <h1>Add Bug Capture to BROWSER_NAME</h1>
+        <ol>
+          <li>
+            <strong>Open the BROWSER_NAME menu (⋮ or ⋯)</strong>
+            <p>
+              Choose Extensions → Manage extensions. Keep the copied folder path
+              on your clipboard.
+            </p>
+          </li>
+          <li>
+            <strong>Turn on Developer mode</strong>
+            <p>
+              Click <bdi>Load unpacked</bdi>. Only load extensions from sources
+              you trust.
+            </p>
+          </li>
+          <li>
+            <strong>Paste the folder path and confirm</strong>
+            <p>
+              Windows and Linux: press Ctrl+L, then Ctrl+V. On Mac, use ⇧⌘G,
+              then ⌘V. Choose the folder prepared by Repro.
+            </p>
+          </li>
+        </ol>
+        <footer>
+          Can't find the menu? Type <code>BROWSER_URL</code> in a new tab. If
+          you need the path again, return to Repro and choose Copy path. After
+          setup, try Alt+Shift+U on a test page.
+        </footer>
+      </section>
+      <section lang="fa">
+        <h1>افزودن Bug Capture به BROWSER_NAME</h1>
+        <ol>
+          <li>
+            <strong>منوی مرورگر (⋮ یا ⋯) رو باز کن</strong>
+            <p>
+              از بخش Extensions وارد Manage extensions شو. فعلاً چیزی کپی نکن تا
+              مسیر پوشه توی کلیپ‌بورد بمونه.
+            </p>
+          </li>
+          <li>
+            <strong>گزینهٔ Developer mode رو روشن کن</strong>
+            <p>
+              روی <bdi>Load unpacked</bdi> بزن. فقط افزونه‌های مورداعتمادت رو
+              بارگذاری کن.
+            </p>
+          </li>
+          <li>
+            <strong>مسیر پوشه رو بچسبون و تأیید کن</strong>
+            <p>
+              توی ویندوز و لینوکس اول <bdi>Ctrl+L</bdi> و بعد
+              <bdi>Ctrl+V</bdi> رو بزن. توی مک از <bdi>⇧⌘G</bdi> و بعد
+              <bdi>⌘V</bdi> استفاده کن. پوشهٔ آماده‌شده توسط ریپرو رو انتخاب کن.
+            </p>
+          </li>
+        </ol>
+        <footer>
+          اگه منو رو پیدا نکردی، توی تب جدید <code>BROWSER_URL</code> رو تایپ
+          کن. برای گرفتن دوبارهٔ مسیر، توی ریپرو «کپی مسیر» رو بزن. بعد از نصب
+          روی صفحهٔ تست <bdi>Alt+Shift+U</bdi> رو امتحان کن.
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>

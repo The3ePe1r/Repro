@@ -47,21 +47,25 @@
 .ext-tabs button {
   flex: 1;
 }
-.ext-setup ol {
-  padding-inline-start: 24px;
-  margin-block: 20px;
-  line-height: 1.65;
+.ext-next {
+  margin: 18px 0;
+  line-height: 1.75;
 }
-.ext-setup li {
-  padding-inline-start: 5px;
-  margin-block: 13px;
+.ext-launch {
+  width: 100%;
+  min-height: 44px;
 }
-.ext-setup li::marker {
-  color: var(--accent);
-  font-weight: 600;
+.ext-fallback {
+  margin-top: 14px;
+  gap: 6px;
 }
-.ext-setup li .primary {
-  margin-top: 8px;
+.ext-fallback code {
+  color: var(--dim);
+  font-size: 12px;
+}
+.ext-url code {
+  flex: 1;
+  min-width: 100px;
 }
 .ext-setup code {
   display: block;

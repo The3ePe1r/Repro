@@ -33,6 +33,7 @@ const send = (kind, data) => {
 };
 const lab = new Lab(send);
 const { prepareExtension } = require("./extension.cjs");
+const { browserPage, launchSetup } = require("./extension-launch.cjs");
 const { decodeCapture } = require("./capture.cjs");
 const { Roles, mock } = require("./experiments.cjs");
 const { Sources, identify } = require("./source.cjs");
@@ -210,6 +211,14 @@ async function dispatch(e, cmd, args) {
       return shell.openExternal(
         "https://github.com/" + a.repo + "/actions/runs/" + a.runId,
       );
+    case "extension-launch":
+      return launchSetup({
+        appRoot: app.getAppPath(),
+        userData: app.getPath("userData"),
+        browser: a.browser,
+        fa: a.fa === true,
+        clipboard,
+      });
     case "extension-setup": {
       const folder = await prepareExtension(
         app.getAppPath(),
@@ -224,13 +233,17 @@ async function dispatch(e, cmd, args) {
       };
     }
     case "extension-copy": {
-      const location = {
-        chrome: "chrome://extensions",
-        edge: "edge://extensions",
-        firefox: "about:debugging#/runtime/this-firefox",
-      };
-      if (!Object.hasOwn(location, a.browser)) throw Error("Unknown browser");
-      clipboard.writeText(location[a.browser]);
+      const page = browserPage(a.browser);
+      if (a.path === true) {
+        const folder = await prepareExtension(
+          app.getAppPath(),
+          app.getPath("userData"),
+          a.browser,
+        );
+        clipboard.writeText(
+          a.browser === "firefox" ? path.join(folder, "manifest.json") : folder,
+        );
+      } else clipboard.writeText(page);
       return;
     }
     case "bug-pending": {
