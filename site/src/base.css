@@ -76,7 +76,6 @@ nav,
 .lang,
 .git,
 nav a,
-.version,
 .hero-buttons,
 .play,
 .picker,
@@ -196,36 +195,6 @@ nav a:hover:after {
 }
 :root[lang="en"] h1 {
   word-spacing: 0.035em;
-}
-.version {
-  width: max-content;
-  gap: 10px;
-  background: #f4f5ee;
-  border: 1px solid #dfe0d7;
-  border-radius: 30px;
-  padding: 7px 12px;
-  color: #44473e;
-  font-size: 13px;
-  font-weight: 550;
-}
-.version i {
-  width: 7px;
-  height: 7px;
-  background: #84c626;
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px #97d64326;
-  margin-inline: 3px 1px;
-}
-.version span {
-  height: 12px;
-  width: 1px;
-  background: #cccdc4;
-}
-.version bdi {
-  font: 500 12px var(--mono);
-}
-.version:hover {
-  background: #ebf6db;
 }
 h1 {
   font-size: clamp(72px, 7.18vw, 107px);
@@ -752,7 +721,6 @@ body:has(dialog[open]) {
     p,
     button,
     nav a,
-    .version,
     .eyebrow,
     .primary,
     footer a:not(.wordmark)
@@ -884,9 +852,6 @@ body:has(dialog[open]) {
     text-align: center;
     gap: 41px;
   }
-  .version {
-    margin-inline: auto;
-  }
   h1 {
     font-size: clamp(56px, 11.7vw, 90px);
     line-height: 1.02;
@@ -989,13 +954,6 @@ body:has(dialog[open]) {
     font-size: 11.5vw;
     line-height: 1.34;
     margin: 16px 0 12px;
-  }
-  .version {
-    font-size: 12px;
-    padding: 6px 10px;
-  }
-  .version bdi {
-    font-size: 11px;
   }
   .copy > p,
   :root[dir="rtl"] .copy > p {
@@ -1134,4 +1092,8 @@ body:has(dialog[open]) {
     animation: none !important;
     transition: none !important;
   }
+}
+
+.hero .copy > h1 {
+  margin-block-start: 0;
 }

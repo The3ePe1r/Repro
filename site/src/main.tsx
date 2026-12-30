@@ -325,13 +325,6 @@ function Hero({ t, fa, watch }: { t: Words; fa: boolean; watch: () => void }) {
     <>
       <section className="wrap hero">
         <div className="copy">
-          <a className="version" href={release}>
-            <i />
-            {t.badge}
-            <span />
-            <bdi dir="ltr">v{version}</bdi>
-            <ArrowUpRight size={14} />
-          </a>
           <h1>
             {fa ? (
               <>
