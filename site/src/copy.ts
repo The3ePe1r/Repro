@@ -1,5 +1,5 @@
 export const repo = "https://github.com/The3ePe1r/Repro";
-export const version = "1.0.0-rc.9";
+export const version = "1.0.0-rc.10";
 export const release = repo + "/releases/tag/v" + version;
 export const files = [
   { name: "Windows", kind: "EXE", suffix: "win-x64.exe" },
@@ -95,7 +95,7 @@ export const copy = {
       ],
       [
         "Do I need a browser extension?",
-        "No. Bug Capture is optional and included with the app. Choose Set up extension on the welcome screen or in Preferences. Chrome and Edge require you to load the folder manually. Firefox 142+ supports temporary installation until you restart it.",
+        "No. Bug Capture is optional and included with the app. Choose Set up extension on the welcome screen or in Preferences. Repro copies the local path and opens your browser. Chrome and Edge show a guide for Load unpacked. In Firefox 142+, choose Load Temporary Add-on and paste the file path. Repeat after restarting Firefox.",
       ],
       [
         "Do I need to upload my code?",
@@ -211,7 +211,7 @@ export const copy = {
       ],
       [
         "باید افزونهٔ مرورگر نصب کنم؟",
-        "اختیاریه. افزونهٔ Bug Capture همراه برنامه‌ست. از صفحهٔ شروع یا تنظیمات، «راه‌اندازی افزونه» رو بزن. توی کروم و اج خودت پوشهٔ افزونه رو انتخاب می‌کنی. توی فایرفاکس ۱۴۲ به بالا نصب موقته و بعد از شروع دوبارهٔ مرورگر باید تکرارش کنی.",
+        "اختیاریه. افزونهٔ Bug Capture همراه برنامه‌ست. از صفحهٔ شروع یا تنظیمات، «راه‌اندازی افزونه» رو بزن. ریپرو مسیر رو کپی می‌کنه و مرورگر رو باز می‌کنه. توی کروم و اج راهنمای Load unpacked رو می‌بینی. توی فایرفاکس ۱۴۲ به بالا Load Temporary Add-on رو بزن و مسیر فایل رو بچسبون. نصب فایرفاکس موقته.",
       ],
       [
         "اگه باگ دوباره برگرده، چطور متوجه بشم؟",
