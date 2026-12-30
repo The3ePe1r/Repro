@@ -54,11 +54,11 @@ Select a view and open **Studio**. Compare the same viewport in two engines with
 
 [Studio walkthrough and limits](docs/studio.md) · [راهنمای فارسی استودیو](docs/studio-fa.md)
 
-### New on main
+### Bug Capture and debugging tools
 
 **Bug Capture** brings a browser profile into Repro for review. In **Studio → Debug**, use **API Mock Lab** to test failure states, **Source Detective** to jump to likely local source lines, **Auth Flow Lab** to compare two signed-in roles, and **Memory Leak Hunter** to track growth across repeated clicks.
 
-These tools require a source build and are not included in the RC.8 installers. [Setup, examples and limits · راهنمای فارسی](docs/experiments.md)
+Starting with RC.9, the desktop app bundles the optional extension. Choose **Set up extension** on the welcome screen or in **Preferences**. Chrome and Edge require manual activation. Firefox installation is temporary. [Setup, examples and limits · راهنمای فارسی](docs/experiments.md)
 
 ## Get Repro
 

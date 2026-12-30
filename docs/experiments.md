@@ -2,7 +2,18 @@
 
 [Extension privacy policy](stores/privacy.md) · [Store information](stores/listing.md)
 
-Use the desktop app and extension built from the same checkout. RC.8 installers predate these tools. After the [source setup](../README.md#build-from-source), run `npm run extensions`. Extract the matching ZIP in `release/`. In Chrome, enable Developer mode under Extensions and choose **Load unpacked**. In Firefox, open **about:debugging → This Firefox → Load Temporary Add-on** and pick the extracted manifest.
+## Set up the optional extension
+
+Repro RC.9 and newer include Bug Capture. Choose **Set up extension** on the welcome screen or under **Preferences** or **Bug Capture**. Dismissing the suggestion hides it on future launches. Repro never edits your browser profile. No store account or separate download is needed.
+
+1. Choose a browser, then **Open extension folder**. This prepares files in Repro’s local data directory. Keep this folder in place.
+2. **Copy address** and paste it into that browser’s address bar.
+3. For **Chrome** or **Edge**, turn on **Developer mode**, choose **Load unpacked** and select the whole folder. For **Firefox 142+**, select **Load Temporary Add-on** and choose the folder’s `manifest.json`. Firefox removes the temporary extension on restart.
+4. Open an HTTP(S) test page and use the extension icon. If your browser administrator blocks local extensions, follow your organization’s policy. The desktop app also works without the extension.
+
+After a Repro update, reopen the folder from setup to refresh the files and click **Reload** in the browser's extension manager. Remove Bug Capture there to uninstall it. Only enable unpacked extensions from sources you trust.
+
+![Browser selection and instructions in Repro](extension-setup.png)
 
 ## Bug Capture
 
@@ -25,7 +36,17 @@ Use authorized test sites and disposable test accounts. Even GET requests can ch
 
 ## راهنمای فارسی
 
-برای این ابزارها ریپرو رو از سورس اجرا کن. بعد از نصب وابستگی‌ها و مرورگرها با `npm ci` و `npm run browsers`، دستور `npm run extensions` رو بزن و برنامه رو با `npm start` باز کن. فایل ZIP مرورگرت رو از پوشهٔ release استخراج کن. توی کروم از بخش افزونه‌ها Developer mode و بعد Load unpacked رو بزن. توی فایرفاکس از about:debugging و بخش This Firefox فایل manifest.json رو به‌عنوان افزونهٔ موقت باز کن.
+از نسخهٔ RC.9 فایل‌های افزونه همراه برنامه هستن. توی صفحهٔ شروع روی **راه‌اندازی افزونه** بزن. اگه پیشنهاد رو بستی، از تنظیمات یا **Bug Capture** دوباره به راهنما دسترسی داری.
+
+۱. مرورگر رو انتخاب کن و **باز کردن پوشهٔ افزونه** رو بزن. پوشه رو جابه‌جا نکن.
+
+۲. **کپی آدرس** رو بزن و آدرس رو توی همون مرورگر باز کن.
+
+۳. توی Chrome یا Edge گزینهٔ Developer mode رو روشن کن، Load unpacked رو بزن و کل پوشه رو انتخاب کن. توی Firefox نسخهٔ ۱۴۲ به بالا، Load Temporary Add-on رو بزن و فایل manifest.json رو انتخاب کن. بعد از شروع دوبارهٔ فایرفاکس باید این مرحله رو تکرار کنی.
+
+برای به‌روزرسانی افزونه، پوشه رو دوباره از داخل ریپرو باز کن و توی بخش افزونه‌های مرورگر Reload رو بزن. حذف افزونه هم از همون بخش انجام می‌شه. بدون افزونه هم می‌تونی از ریپرو استفاده کنی.
+
+![راهنمای راه‌اندازی فارسی](extension-setup-fa.png)
 
 - **Bug Capture** رو روی صفحهٔ مشکل‌دار باز کن. اول مسیر رو برای اطلاعات خصوصی بررسی کن. با Copy capture گزارش رو کپی کن و توی صفحهٔ شروع ریپرو وارد کن. بعد از بررسی، نما رو بازسازی کن. کوکی، فرم، پارامترهای آدرس و وضعیت ورود منتقل نمی‌شن. ممکنه باگ به همین اطلاعات یا دستگاه اصلی وابسته باشه.
 - برای چهار ابزار بعدی یه نما رو انتخاب کن و استودیو رو باز کن. توی **API Mock Lab** متد و مسیر دقیق مثل `/api/items` رو بده، خطای ۵۰۰ رو فعال کن و نما رو دوباره بارگذاری کن. شمارنده نشون می‌ده چند درخواست جواب آزمایشی گرفتن. بقیهٔ درخواست‌ها واقعی‌ان.

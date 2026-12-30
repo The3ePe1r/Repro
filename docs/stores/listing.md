@@ -19,13 +19,13 @@ A teammate reports a broken layout. Which viewport, theme and scroll position we
 
 The popup shows the engine family, viewport, pixel ratio, locale, time zone, theme, touch support, motion preference, scroll percentage and horizontal overflow. It excludes query strings, fragments, cookies and form values from the report.
 
-Copying works independently. Recreating the view requires a desktop build that includes Bug Capture. The RC.8 installers do not support capture profiles. For now, use the source instructions at https://github.com/The3ePe1r/Repro#build-from-source and paste the JSON. A capture cannot restore login state, page history, the exact browser version or a physical device. Restricted pages and unsupported viewport sizes may prevent capture.
+Copying works independently. Recreating the view requires a desktop build that includes Bug Capture. The RC.8 installers do not support capture profiles. Use RC.9 or newer, or build from source. A capture cannot restore login state, page history, the exact browser version or a physical device. Restricted pages and unsupported viewport sizes may prevent capture.
 
 ## متن فارسی معرفی
 
 وقتی چیدمان صفحه روی سیستم هم‌تیمی‌ات به هم می‌ریزه، با Repro Bug Capture می‌تونه ابعاد صفحه، تم، زبان، موقعیت اسکرول و تنظیمات مرورگرش رو توی یک گزارش کپی کنه. قبل از اشتراک‌گذاری، مسیر صفحه رو برای اطلاعات خصوصی بررسی کن. کوکی، مقادیر فرم، پارامترهای آدرس و بخش بعد از # وارد گزارش نمی‌شن.
 
-برای کپی کردن گزارش نیازی به برنامهٔ دسکتاپ نداری. برای بازسازی نما، گزارش رو در بخش Bug Capture نسخهٔ سورس ریپرو وارد کن. نصب‌کننده‌های RC.8 هنوز این قابلیت رو ندارن.
+برای کپی کردن گزارش نیازی به برنامهٔ دسکتاپ نداری. برای بازسازی نما، گزارش رو در بخش Bug Capture ریپرو از نسخهٔ RC.9 به بعد وارد کن. نصب‌کننده‌های RC.8 هنوز این قابلیت رو ندارن.
 
 ## Submission notes for the publisher
 
