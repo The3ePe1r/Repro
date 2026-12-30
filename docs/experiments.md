@@ -6,9 +6,9 @@
 
 Repro RC.9 and newer include Bug Capture. Choose **Set up extension** on the welcome screen or under **Preferences** or **Bug Capture**. Dismissing the suggestion hides it on future launches. Repro never edits your browser profile. No store account or separate download is needed.
 
-1. Choose a browser, then **Open extension folder**. This prepares files in Repro’s local data directory. Keep this folder in place.
-2. **Copy address** and paste it into that browser’s address bar.
-3. For **Chrome** or **Edge**, turn on **Developer mode**, choose **Load unpacked** and select the whole folder. For **Firefox 142+**, select **Load Temporary Add-on** and choose the folder’s `manifest.json`. Firefox removes the temporary extension on restart.
+1. In RC.10, choose a browser and press the green button. Repro prepares the local files, replaces the clipboard with the folder or manifest path, and launches the browser. Keep the extension folder in place.
+2. **Chrome or Edge** opens a local guide. From the browser menu, go to **Extensions → Manage extensions**, turn on **Developer mode**, click **Load unpacked** and paste the folder path into the chooser. **Firefox 142+** opens **This Firefox**. Choose **Load Temporary Add-on**, paste the path to `manifest.json` and confirm. Repeat after restarting Firefox.
+3. If the browser is missing, installed in an unusual location, or blocks opening the setup page, use **Open extension folder** and open the displayed address manually. Use **Copy path** again if needed. RC.9 only provides manual setup.
 4. Open an HTTP(S) test page and use the extension icon. If your browser administrator blocks local extensions, follow your organization’s policy. The desktop app also works without the extension.
 
 After a Repro update, reopen the folder from setup to refresh the files and click **Reload** in the browser's extension manager. Remove Bug Capture there to uninstall it. Only enable unpacked extensions from sources you trust.
@@ -38,11 +38,11 @@ Use authorized test sites and disposable test accounts. Even GET requests can ch
 
 از نسخهٔ RC.9 فایل‌های افزونه همراه برنامه هستن. توی صفحهٔ شروع روی **راه‌اندازی افزونه** بزن. اگه پیشنهاد رو بستی، از تنظیمات یا **Bug Capture** دوباره به راهنما دسترسی داری.
 
-۱. مرورگر رو انتخاب کن و **باز کردن پوشهٔ افزونه** رو بزن. پوشه رو جابه‌جا نکن.
+۱. از نسخهٔ RC.10 مرورگر رو انتخاب کن و دکمهٔ سبز رو بزن. ریپرو فایل‌ها رو آماده می‌کنه، مسیر پوشه یا فایل رو جای محتوای فعلی کلیپ‌بورد می‌ذاره و مرورگر رو باز می‌کنه.
 
-۲. **کپی آدرس** رو بزن و آدرس رو توی همون مرورگر باز کن.
+۲. توی Chrome یا Edge راهنمای آفلاین باز می‌شه. از منوی مرورگر به Extensions و بعد Manage extensions برو. Developer mode رو روشن کن، Load unpacked رو بزن و مسیر پوشه رو بچسبون و تأیید کن. توی Firefox نسخهٔ ۱۴۲ به بالا، روی Load Temporary Add-on بزن و مسیر فایل manifest.json رو بچسبون. نصب فایرفاکس موقته و بعد از شروع دوبارهٔ مرورگر باید تکرارش کنی.
 
-۳. توی Chrome یا Edge گزینهٔ Developer mode رو روشن کن، Load unpacked رو بزن و کل پوشه رو انتخاب کن. توی Firefox نسخهٔ ۱۴۲ به بالا، Load Temporary Add-on رو بزن و فایل manifest.json رو انتخاب کن. بعد از شروع دوبارهٔ فایرفاکس باید این مرحله رو تکرار کنی.
+۳. اگه مرورگر باز نشد، از «باز کردن پوشهٔ افزونه» و آدرسی که ریپرو نشون می‌ده استفاده کن. با «کپی مسیر» می‌تونی مسیر نصب رو دوباره بگیری. پوشه رو جابه‌جا نکن.
 
 برای به‌روزرسانی افزونه، پوشه رو دوباره از داخل ریپرو باز کن و توی بخش افزونه‌های مرورگر Reload رو بزن. حذف افزونه هم از همون بخش انجام می‌شه. بدون افزونه هم می‌تونی از ریپرو استفاده کنی.
 
