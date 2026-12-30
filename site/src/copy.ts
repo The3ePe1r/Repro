@@ -1,5 +1,5 @@
 export const repo = "https://github.com/The3ePe1r/Repro";
-export const version = "1.0.0-rc.8";
+export const version = "1.0.0-rc.9";
 export const release = repo + "/releases/tag/v" + version;
 export const files = [
   { name: "Windows", kind: "EXE", suffix: "win-x64.exe" },
@@ -92,6 +92,10 @@ export const copy = {
       [
         "Is Repro free?",
         "Yes. The desktop app is open source under the MIT license. Optional cloud services use your own account and may have usage fees.",
+      ],
+      [
+        "Do I need a browser extension?",
+        "No. Bug Capture is optional and included with the app. Choose Set up extension on the welcome screen or in Preferences. Chrome and Edge require you to load the folder manually. Firefox 142+ supports temporary installation until you restart it.",
       ],
       [
         "Do I need to upload my code?",
@@ -204,6 +208,10 @@ export const copy = {
       [
         "باید کدم رو آپلود کنم؟",
         "برای تست روی دستگاه خودت به حساب ریپرو یا آپلود سورس نیاز نداری. فقط سایت‌هایی رو تست کن که اجازه داری. برای مقایسهٔ لوکال با گیت‌هاب، سیستم دوم نسخه‌ای رو اجرا می‌کنه که توی مخزن ثبت کردی.",
+      ],
+      [
+        "باید افزونهٔ مرورگر نصب کنم؟",
+        "اختیاریه. افزونهٔ Bug Capture همراه برنامه‌ست. از صفحهٔ شروع یا تنظیمات، «راه‌اندازی افزونه» رو بزن. توی کروم و اج خودت پوشهٔ افزونه رو انتخاب می‌کنی. توی فایرفاکس ۱۴۲ به بالا نصب موقته و بعد از شروع دوبارهٔ مرورگر باید تکرارش کنی.",
       ],
       [
         "اگه باگ دوباره برگرده، چطور متوجه بشم؟",
