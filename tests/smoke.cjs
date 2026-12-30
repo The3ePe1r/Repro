@@ -38,6 +38,39 @@ const fs = require("node:fs"),
     await w.emulateMedia({ reducedMotion: "no-preference" });
     await w.locator('html[data-motion="full"]').waitFor();
     await shot("welcome");
+    await click("Set up extension");
+    const extension = w.locator(".ext-setup");
+    await extension.getByText("chrome://extensions", { exact: true }).waitFor();
+    await click("Edge");
+    await extension.getByText("edge://extensions", { exact: true }).waitFor();
+    await click("Firefox");
+    await extension.getByText(/Temporary installation/).waitFor();
+    await click("Close setup");
+    await click("Dismiss extension suggestion");
+    assert.equal(fs.existsSync(path.join(data, "Bug Capture")), false);
+    await click("Bug Capture");
+    await click("Set up extension");
+    // Exercise packaged resources without opening the runner's file manager.
+    await app.evaluate(({ shell }) => {
+      shell.openPath = async () => "";
+    });
+    for (const browser of ["Chrome", "Firefox"]) {
+      await click(browser);
+      await click("Open extension folder");
+      await extension.locator("[role=status] code").waitFor();
+      const dir = path.join(data, "Bug Capture", browser.toLowerCase());
+      const manifest = JSON.parse(
+        fs.readFileSync(path.join(dir, "manifest.json"), "utf8"),
+      );
+      for (const file of [
+        manifest.action.default_popup,
+        "popup.js",
+        ...Object.values(manifest.icons),
+      ])
+        assert.ok(fs.statSync(path.join(dir, file)).size > 0);
+    }
+    await click("Close setup");
+    await click("Cancel");
     await click("Android USB");
     const bridge = w.getByRole("dialog", { name: "Real Device Bridge" });
     assert.equal(

@@ -23,7 +23,8 @@ function icon(size) {
 }
 const sizes = [16, 32, 48, 64, 128];
 const icons = Object.fromEntries(sizes.map((s) => [s, "icon-" + s + ".png"]));
-fs.mkdirSync("release", { recursive: true });
+const bundle = process.argv.includes("--bundle");
+if (!bundle) fs.mkdirSync("release", { recursive: true });
 for (const browser of ["chrome", "firefox"]) {
   const config = {
     manifest_version: 3,
@@ -57,5 +58,6 @@ for (const browser of ["chrome", "firefox"]) {
   for (const s of sizes) zip.addFile(icons[s], icon(s));
   for (const f of ["popup.html", "popup.js"])
     zip.addLocalFile("extension/" + f);
-  zip.writeZip("release/Repro-" + browser + ".zip");
+  if (bundle) zip.extractAllTo("dist/extensions/" + browser, true);
+  else zip.writeZip("release/Repro-" + browser + ".zip");
 }

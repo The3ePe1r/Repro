@@ -4,6 +4,7 @@ const {
   BrowserWindow,
   dialog,
   shell,
+  clipboard,
   Menu,
 } = require("electron");
 const path = require("node:path"),
@@ -31,6 +32,7 @@ const send = (kind, data) => {
   if (win && !win.isDestroyed()) win.webContents.send("update", kind, data);
 };
 const lab = new Lab(send);
+const { prepareExtension } = require("./extension.cjs");
 const { decodeCapture } = require("./capture.cjs");
 const { Roles, mock } = require("./experiments.cjs");
 const { Sources, identify } = require("./source.cjs");
@@ -208,6 +210,29 @@ async function dispatch(e, cmd, args) {
       return shell.openExternal(
         "https://github.com/" + a.repo + "/actions/runs/" + a.runId,
       );
+    case "extension-setup": {
+      const folder = await prepareExtension(
+        app.getAppPath(),
+        app.getPath("userData"),
+        a.browser,
+      );
+      const address =
+        a.browser === "firefox" ? path.join(folder, "manifest.json") : folder;
+      return {
+        address,
+        opened: !(await shell.openPath(folder).catch(() => "failed")),
+      };
+    }
+    case "extension-copy": {
+      const location = {
+        chrome: "chrome://extensions",
+        edge: "edge://extensions",
+        firefox: "about:debugging#/runtime/this-firefox",
+      };
+      if (!Object.hasOwn(location, a.browser)) throw Error("Unknown browser");
+      clipboard.writeText(location[a.browser]);
+      return;
+    }
     case "bug-pending": {
       const value = pendingCapture;
       pendingCapture = null;

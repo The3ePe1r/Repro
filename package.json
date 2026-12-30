@@ -1,13 +1,13 @@
 {
   "name": "repro-desktop",
-  "version": "1.0.0-rc.8",
+  "version": "1.0.0-rc.9",
   "private": true,
   "description": "Test and reproduce layout differences across browsers",
   "author": "Repro",
   "main": "desktop/main.cjs",
   "scripts": {
     "start": "npm run build && electron .",
-    "build": "tsc && vite build --base ./",
+    "build": "tsc && vite build --base ./ && node tools/extension.cjs --bundle",
     "test": "node --test tests/*.test.cjs",
     "pack": "npm run build && npm run prepareAssets && npm run bundle-browsers && electron-builder --dir",
     "dist": "npm run build && npm run prepareAssets && npm run bundle-browsers && electron-builder --publish never",

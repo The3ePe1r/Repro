@@ -23,6 +23,7 @@ import {
   Trash2,
   ArrowLeft,
   Download,
+  Puzzle,
 } from "lucide-react";
 import {
   api,
@@ -41,6 +42,7 @@ import {
 import { Settings, Preview } from "./views";
 import { Tools, Recorder, Compare, Rules, Connections } from "./panels";
 import { Discovery } from "./discovery";
+import { ExtensionSetup } from "./ExtensionSetup";
 import { BugCapture } from "./experiments";
 import { Studio } from "./studio";
 import { useMotion, TabRail, moveWorkspace, Presence } from "./motion";
@@ -129,6 +131,12 @@ function App() {
     [summary, details] = useState<Report>(),
     [previous, remember] = useState<Issue[]>([]),
     [status, mark] = useState<Record<string, string>>({});
+  const [showSetup, setShowSetup] = useState(false);
+  const [offer, setOffer] = useState(() => !local("extension-dismissed", ""));
+  function dismissOffer() {
+    setOffer(false);
+    localStorage.setItem("repro-extension-dismissed", "1");
+  }
   const [finding, setFinding] = useState(false);
   const [epoch, nextEpoch] = useState(0);
   const form = useRef<HTMLInputElement>(null);
@@ -404,7 +412,15 @@ function App() {
       className={running ? "workspace" + (tall ? " tall" : "") : "home"}
       dir={fa ? "rtl" : "ltr"}
     >
+      {showSetup && (
+        <ExtensionSetup
+          t={t}
+          prepared={dismissOffer}
+          close={() => setShowSetup(false)}
+        />
+      )}
       <BugCapture
+        setup={() => setShowSetup(true)}
         t={t}
         running={running}
         locked={locked}
@@ -477,6 +493,37 @@ function App() {
                 <Cloud /> BrowserStack
               </button>
             </nav>
+            {offer && (
+              <aside className="ext-offer">
+                <Puzzle />
+                <span>
+                  <b>
+                    {t(
+                      "Capture bugs from your browser",
+                      "ثبت باگ از داخل مرورگر",
+                    )}
+                  </b>
+                  <small>
+                    {t(
+                      "Bring the page and its display settings into Repro with the optional extension.",
+                      "صفحه و تنظیمات نمایشش رو با افزونهٔ اختیاری به ریپرو بیار.",
+                    )}
+                  </small>
+                </span>
+                <button onClick={() => setShowSetup(true)}>
+                  {t("Set up extension", "راه‌اندازی افزونه")}
+                </button>
+                <button
+                  aria-label={t(
+                    "Dismiss extension suggestion",
+                    "بستن پیشنهاد افزونه",
+                  )}
+                  onClick={dismissOffer}
+                >
+                  <X />
+                </button>
+              </aside>
+            )}
             <p className="fine">
               {t(
                 "Only open projects you have permission to test. Each run starts a fresh session.",
@@ -1060,6 +1107,13 @@ function App() {
               {popup === "Preferences" && (
                 <>
                   <h2>Preferences</h2>
+                  <button
+                    className="ext-link"
+                    onClick={() => setShowSetup(true)}
+                  >
+                    <Puzzle />
+                    {t("Set up extension", "راه‌اندازی افزونه")}
+                  </button>
                   <section>
                     <button
                       onClick={() => paint(theme === "dark" ? "light" : "dark")}

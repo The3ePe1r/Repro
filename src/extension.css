@@ -1,0 +1,98 @@
+.ext-offer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-top: 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+}
+.ext-offer > svg,
+.ext-setup section:first-child > svg,
+.ext-link {
+  color: var(--accent);
+}
+.ext-offer > svg {
+  width: 20px;
+  height: 20px;
+}
+.ext-offer small {
+  display: block;
+  color: var(--dim);
+  font-size: 13px;
+  margin-top: 2px;
+}
+.ext-offer button:first-of-type,
+.ext-link {
+  border: 1px solid var(--edge);
+}
+.ext-offer button:last-child {
+  color: var(--dim);
+  padding: 6px;
+}
+.ext-setup p {
+  color: var(--dim);
+  font-size: 13px;
+}
+.ext-setup p.ext-warning,
+.ext-setup [role="alert"] {
+  color: var(--warm);
+}
+.ext-tabs {
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 10px;
+}
+.ext-tabs button {
+  flex: 1;
+}
+.ext-setup ol {
+  padding-inline-start: 24px;
+  margin-block: 20px;
+  line-height: 1.65;
+}
+.ext-setup li {
+  padding-inline-start: 5px;
+  margin-block: 13px;
+}
+.ext-setup li::marker {
+  color: var(--accent);
+  font-weight: 600;
+}
+.ext-setup li .primary {
+  margin-top: 8px;
+}
+.ext-setup code {
+  display: block;
+  user-select: all;
+  cursor: text;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.ext-setup [role="status"] code {
+  margin-top: 8px;
+  max-height: 72px;
+  overflow: auto;
+}
+.ext-url {
+  background: var(--bg);
+  justify-content: space-between;
+  margin-top: 8px;
+  padding: 4px 6px 4px 12px;
+  border-radius: 10px;
+}
+.ext-setup > p:last-child {
+  border-top: 1px solid var(--edge);
+  padding-top: 12px;
+  margin-bottom: 0;
+}
+:root[data-motion="full"] .ext-setup[open] {
+  animation: ext-in 0.22s var(--ease-out);
+}
+@keyframes ext-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

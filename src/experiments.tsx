@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { api, type Config, type Status } from "./types";
-import { Camera, ArrowUpRight, Play, Square } from "lucide-react";
+import { Puzzle, Camera, ArrowUpRight, Play, Square } from "lucide-react";
 import "./experiments.css";
 type T = (en: string, ir: string) => string;
 type Capture = { cfg: Config; overflow: number };
@@ -9,12 +9,14 @@ const errorText = (e: unknown) =>
     .replace(/^Error: Error invoking remote method 'lab': Error: /, "")
     .slice(0, 240);
 export function BugCapture({
+  setup,
   t,
   apply,
   locked,
   running,
 }: {
   t: T;
+  setup: () => void;
   apply: (cfg: Config) => void;
   locked: boolean;
   running: boolean;
@@ -85,6 +87,10 @@ export function BugCapture({
                 "مشخصات کپی‌شده از افزونهٔ ریپرو رو وارد کن.",
               )}
             </p>
+            <button className="ext-link" onClick={setup}>
+              <Puzzle />
+              {t("Set up extension", "راه‌اندازی افزونه")}
+            </button>
             <textarea
               dir="ltr"
               aria-label="Capture JSON"
