@@ -27,7 +27,7 @@ async function main(){
   })
   let xy={x:730,y:690}
   async function move(x,y){const start=xy;for(let i=1;i<=26;i++){let p=i/26,e=p*p*(3-2*p);await w.mouse.move(start.x+(x-start.x)*e,start.y+(y-start.y)*e-32*Math.sin(Math.PI*p));await pause(12)}xy={x,y}}
-  async function click(loc){await loc.waitFor({state:'visible'});const b=await loc.boundingBox();if(!b)throw Error('Target missing');await move(b.x+b.width/2,b.y+b.height/2);await w.mouse.click(xy.x,xy.y);await pause(250)}
+  async function click(loc){await loc.waitFor({state:'visible'});await loc.scrollIntoViewIfNeeded();const b=await loc.boundingBox();if(!b)throw Error('Target missing');await move(b.x+b.width/2,b.y+b.height/2);await loc.click();await pause(250)}
   const btn=n=>w.getByRole('button',{name:n,exact:true}).first()
   async function rec(name,run){
     console.log('Recording',name)
@@ -60,7 +60,7 @@ async function main(){
   await rec('05-fix',async()=>{
    await click(fixes.locator('.fx-list button').filter({hasText:'width: 96px'}).first());await fixes.getByLabel('CSS value').fill('auto');await click(btn('Test in 3 browsers'));await fixes.locator('.fx-results img').nth(2).waitFor({timeout:95000});await pause(600)
   })
-  await rec('06-patch',async()=>{await click(btn('Review Git Patch'));await fixes.locator('.fx-export pre').waitFor();await pause(800)})
+  try { await rec('06-patch',async()=>{await click(btn('Review Git Patch'));await fixes.locator('.fx-export pre').waitFor({state:'attached',timeout:6000});await fixes.locator('.fx-export pre').scrollIntoViewIfNeeded();await pause(800)}) } catch(e) { console.log('Optional Git patch not recorded:', e.message); fs.rmSync(path.join(out,'06-patch.mp4'),{force:true}) }
   await click(btn('Close CSS Detective'));await click(btn('Close finder'))
   await rec('07-studio',async()=>{
    await click(btn('Studio'));const studio=w.getByRole('dialog',{name:'Repro Studio'});await click(btn('Compare browsers'));await studio.locator('.st-map').waitFor()
